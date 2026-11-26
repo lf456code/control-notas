@@ -40,6 +40,7 @@ nav button:disabled{color:var(--mut);cursor:default}
 nav i{font-style:normal;font-size:.72rem;border:1px solid var(--line);border-radius:99px;padding:0 .5em;margin-left:.3em}
 .panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:1.25rem;margin-bottom:1.2rem}
 .sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem;margin-top:.8rem}
+.chks{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.4rem .9rem;margin-top:.6rem}.chk{display:flex;align-items:center;gap:.55rem;font-weight:400;font-size:.92rem;padding:.35rem .6rem;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}.chk input{width:1.05rem;height:1.05rem;margin:0;flex:none}.chk.ya{background:#eef2f1;color:var(--mut);cursor:default}.chk.todas{grid-column:1/-1;font-weight:600;background:#f6f9f9}
 label{display:grid;gap:.3rem;font-weight:600;font-size:.92rem}
 select,input[type=email],input[type=password],input.busca{padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
 input.busca{margin:.7rem 0}
@@ -312,6 +313,7 @@ const MODULOS = [
   {id:'comentarios',n:'Comentarios',r:DIR,f:()=>vistaComentarios()},
   {id:'importar',n:'Importar datos',r:['administrador'],f:()=>vistaImportar()},
   {id:'catalogo',n:'Asignaturas',r:['administrador'],f:()=>vistaCatalogo()},
+  {id:'grupos',n:'Grados y secciones',r:['administrador'],f:()=>vistaGrupos()},
   {id:'asignaciones',n:'Asignaciones',r:['administrador','coordinador'],f:()=>vistaAsignaciones()},
   {id:'maestros',n:'Maestros',r:DIR,f:()=>vistaMaestros()},
   {id:'correos',n:'Correos',r:DIR,f:()=>vistaCorreos()},
@@ -334,6 +336,7 @@ const ICO = {
   comentarios:'<path d="M21 12a8 8 0 01-11.6 7.1L3 21l1.9-5.4A8 8 0 1121 12z"/>',
   importar:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
   catalogo:'<path d="M4 4.5A2.5 2.5 0 016.5 2H20v17H6.5A2.5 2.5 0 004 21.5z"/><path d="M4 21.5V4.5"/>',
+  grupos:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   asignaciones:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
   maestros:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
   correos:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
@@ -473,7 +476,7 @@ async function entrar(user){
 
 function vistaApp(){
   const mods = MODULOS.filter(m => m.r.includes(perfil.rol) && (perfil.rol === 'administrador' || (perfil.permisos || {})[m.id] !== 'ninguno') && (m.id !== 'boletas' || perfil.rol !== 'docente' || (perfil.boletasEnc || []).length));
-  $('#app').innerHTML = `<header class="top"><img class="logo hlogo" src="logo-encabezado.png" alt="" onerror="logoFalla(this)"><div class="tit"><b>${esc(CONFIG.COLEGIO)}</b><small>Control de notas${anio ? ', año ' + esc(anio.nombre) : ''} · versión 21-nov-A</small></div>
+  $('#app').innerHTML = `<header class="top"><img class="logo hlogo" src="logo-encabezado.png" alt="" onerror="logoFalla(this)"><div class="tit"><b>${esc(CONFIG.COLEGIO)}</b><small>Control de notas${anio ? ', año ' + esc(anio.nombre) : ''} · versión 26-nov-A</small></div>
     <div class="user"><span>${esc(perfil.nombres)} ${esc(perfil.apellidos)}</span><em>${ROLES[perfil.rol]}</em><button class="btn sec" id="out" aria-label="Salir" title="Salir">${ico('salir')}</button></div></header>
     <div class="mbar no-print"><button type="button" id="menubtn" aria-label="Abrir menú" aria-expanded="false">${ico('hamb')}Menú</button><span id="modact"></span></div>
     <div class="nav-fondo no-print" id="navfondo"></div>
@@ -504,7 +507,7 @@ function modoLectura(id){
   const main = $('#main'), RO = /guardar|agregar|quitar|eliminar|borrar|subir|registrar|marcar|aplicar|abrir|cerrar|importar|restaurar|cargar|crear|añadir|actualizar|habilit/i;
   const aplicar = () => {
     if (!main.querySelector('.rolec')) main.insertAdjacentHTML('afterbegin', '<div class="panel rolec"><b>Solo lectura:</b> puedes consultar este módulo, pero no modificarlo.</div>');
-    main.querySelectorAll('input.nota, input.num, input[type=file], textarea, table select, table input').forEach(e => e.disabled = true);
+    main.querySelectorAll('input.nota, input.num, input[type=file], textarea, table select, table input, .chks input').forEach(e => e.disabled = true);
     main.querySelectorAll('button').forEach(b => { if (RO.test(b.textContent)) b.disabled = true; });
   };
   _obs = new MutationObserver(() => { _obs.disconnect(); aplicar(); _obs.observe(main, {childList:true, subtree:true}); });
@@ -872,6 +875,52 @@ async function vistaUsuarios(){
   });
 }
 
+/* ---------- Grados y secciones (solo administrador) ---------- */
+async function vistaGrupos(){
+  const M = $('#main');
+  if (!anio){ M.innerHTML = '<div class="panel"><p>No hay un año escolar activo.</p></div>'; return; }
+  M.innerHTML = '<p class="mut">Cargando…</p>';
+  const rs = await Promise.all([
+    sb.from('grados').select('id,nombre,orden').order('orden'), sb.from('secciones').select('id,nombre'),
+    sb.from('grupos').select('id,grado_id,seccion_id').eq('anio_id', anio.id), sb.from('inscripciones').select('grupo_id').eq('anio_id', anio.id)
+  ]);
+  const fallo = rs.find(r => r.error);
+  if (fallo){ M.innerHTML = `<p class="err">${esc(traducir(fallo.error))}</p>`; return; }
+  const [g, s, gp, ins] = rs.map(r => r.data);
+  const sn = Object.fromEntries(s.map(x => [x.id, x.nombre])), cuantos = {};
+  ins.forEach(x => cuantos[x.grupo_id] = (cuantos[x.grupo_id] || 0) + 1);
+  const porGrado = grado => gp.filter(x => x.grado_id === grado).sort((a, b) => String(sn[a.seccion_id]).localeCompare(String(sn[b.seccion_id])));
+  const letras = [...new Set(['A', 'B', 'C', ...s.map(x => x.nombre.toUpperCase())])].sort();
+  M.innerHTML = `<div class="panel"><h2>Crear grados y secciones</h2>
+    <p class="mut">Marca los grados y las secciones que quieres tener en el año ${esc(anio.nombre)}. Se crean todas las combinaciones que todavía no existan (por ejemplo, Kínder A y Preparatoria A). Los que ya existen no se tocan.</p>
+    <b>Grados</b><div class="chks"><label class="chk todas"><input type="checkbox" id="gtodos">Todos los grados</label>${g.map(x => `<label class="chk"><input type="checkbox" class="gc" value="${x.id}">${esc(x.nombre)}</label>`).join('')}</div>
+    <p style="margin-top:1rem"><b>Secciones</b></p><div class="chks">${letras.map(l => `<label class="chk"><input type="checkbox" class="sc" value="${esc(l)}" ${l === 'A' ? 'checked' : ''}>Sección ${esc(l)}</label>`).join('')}</div>
+    <div class="sel"><label>Otra sección (opcional, por ejemplo D)<input class="txt" id="sotra" maxlength="3" placeholder="D"></label></div>
+    <button class="btn pie" id="gcrear">Crear grupos</button></div>
+    <div class="panel"><h3>Grados y secciones del año ${esc(anio.nombre)}</h3><div class="scroll"><table><thead><tr><th>Grado</th><th>Secciones (alumnos inscritos)</th></tr></thead><tbody>${g.map(x => { const l = porGrado(x.id); return `<tr><td>${esc(x.nombre)}</td><td>${l.length ? l.map(y => `<b>${esc(sn[y.seccion_id])}</b> (${cuantos[y.id] || 0})`).join(' &nbsp;·&nbsp; ') : '<span class="mut">Sin secciones</span>'}</td></tr>`; }).join('')}</tbody></table></div></div>`;
+  $('#gtodos').onchange = e => M.querySelectorAll('.gc').forEach(c => c.checked = e.target.checked);
+  $('#gcrear').onclick = async () => {
+    const gs = [...M.querySelectorAll('.gc:checked')].map(c => +c.value);
+    const ss = [...new Set([...M.querySelectorAll('.sc:checked')].map(c => c.value).concat($('#sotra').value.split(/[,;\s]+/).map(x => x.trim().toUpperCase()).filter(Boolean)))];
+    if (!gs.length || !ss.length) return toast('Marca al menos un grado y una sección.', 'mal');
+    if (ss.some(x => !/^[A-Z0-9ÁÉÍÓÚÑ]{1,3}$/.test(x))) return toast('El nombre de la sección debe ser corto (por ejemplo A, B o C).', 'mal');
+    const btn = $('#gcrear'); btn.disabled = true;
+    try {
+      const sec = Object.fromEntries(s.map(x => [norm(x.nombre), x.id])), nuevas = ss.filter(x => !sec[norm(x)]);
+      if (nuevas.length){
+        const {data, error} = await sb.from('secciones').insert(nuevas.map(nombre => ({nombre}))).select('id,nombre');
+        if (error) throw error; data.forEach(x => sec[norm(x.nombre)] = x.id);
+      }
+      const hay = new Set(gp.map(x => x.grado_id + ':' + x.seccion_id)), filas = [];
+      gs.forEach(gid => ss.forEach(n => { const k = gid + ':' + sec[norm(n)]; if (!hay.has(k)) filas.push({anio_id:anio.id, grado_id:gid, seccion_id:sec[norm(n)]}); }));
+      if (!filas.length){ toast('Esos grupos ya existen.', 'info'); btn.disabled = false; return; }
+      const {error} = await sb.from('grupos').insert(filas);
+      if (error) throw error;
+      toast(filas.length === 1 ? 'Se creó 1 grupo.' : `Se crearon ${filas.length} grupos.`, 'ok'); vistaGrupos();
+    } catch (e){ toast(traducir(e), 'mal'); btn.disabled = false; }
+  };
+}
+
 /* ---------- Asignaciones de docentes ---------- */
 async function vistaAsignaciones(){
   const M = $('#main');
@@ -902,7 +951,8 @@ async function vistaAsignaciones(){
     const dd = d.find(x => x.id === did), gOk = dd.grados_ids.length ? grupos.filter(x => dd.grados_ids.includes(x.grado_id)) : grupos;
     const mias = ad.filter(x => x.docente_id === did && gnom[x.grupo_id]), meEnc = enc.filter(x => x.docente_id === did && gnom[x.grupo_id]);
     A.innerHTML = `<div class="panel"><h3>Materias asignadas</h3>${mias.length ? `<div class="scroll"><table><thead><tr><th>Grado y sección</th><th>Asignatura</th><th></th></tr></thead><tbody>${mias.map(x => `<tr><td>${esc(gnom[x.grupo_id])}</td><td>${esc(an[x.asignatura_id])}</td><td><button class="btn sec" data-q="${x.grupo_id}:${x.asignatura_id}">Quitar</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Todavía no tiene materias.</p>'}
-      <div class="sel"><label>Grado y sección<select id="ag"><option value="">Elegir…</option>${gOk.map(x => `<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label><label>Asignatura<select id="aa" disabled></select></label></div>
+      <div class="sel"><label>Grado y sección<select id="ag"><option value="">Elegir…</option>${gOk.map(x => `<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label></div>
+      <div id="aa"></div>
       <button class="btn pie" id="aadd" disabled>Agregar</button></div>
       <div class="panel"><h3>Encargado de grado</h3><p class="mut">El encargado de grado envía las boletas y, en Preprimaria, ingresa los actitudinales. Hay uno por grado y sección.</p>
       ${meEnc.length ? `<ul>${meEnc.map(x => `<li>${esc(gnom[x.grupo_id])} <button class="btn sec" data-e="${x.grupo_id}">Quitar</button></li>`).join('')}</ul>` : '<p class="mut">No es encargado de ningún grado.</p>'}
@@ -922,17 +972,30 @@ async function vistaAsignaciones(){
       if (error) return toast(traducir(error), 'mal');
       enc.splice(enc.findIndex(x => x.grupo_id === gid && x.docente_id === did), 1); pintar();
     });
-    $('#ag').onchange = () => {
-      const x = grupos.find(y => String(y.id) === $('#ag').value);
-      $('#aa').innerHTML = x ? '<option value="">Elegir…</option>' + as.filter(a => a.grado_id === x.grado_id && !esHabito(a)).map(a => `<option value="${a.id}">${esc(a.nombre)}</option>`).join('') : '';
-      $('#aa').disabled = !x; $('#aadd').disabled = true;
+    const pintarCursos = () => {
+      const x = grupos.find(y => String(y.id) === $('#ag').value), C = $('#aa');
+      $('#aadd').disabled = true;
+      if (!x){ C.innerHTML = ''; return; }
+      const ya = new Set(mias.filter(m => m.grupo_id === x.id).map(m => m.asignatura_id));
+      const lista = as.filter(a => a.grado_id === x.grado_id && !esHabito(a));
+      if (!lista.length){ C.innerHTML = '<p class="mut">Este grado no tiene asignaturas activas.</p>'; return; }
+      C.innerHTML = `<p class="mut">Marca todas las asignaturas que dará este docente en ${esc(x.nom)}.</p>
+        <div class="chks"><label class="chk todas"><input type="checkbox" id="atodas" ${lista.every(a => ya.has(a.id)) ? 'disabled' : ''}>Seleccionar todas las disponibles</label>${lista.map(a => ya.has(a.id)
+          ? `<label class="chk ya"><input type="checkbox" checked disabled>${esc(a.nombre)} (ya asignada)</label>`
+          : `<label class="chk"><input type="checkbox" class="ac" value="${a.id}">${esc(a.nombre)}</label>`).join('')}</div><p class="mut" id="acuenta"></p>`;
+      const cuenta = () => { const n = C.querySelectorAll('.ac:checked').length; $('#aadd').disabled = !n; $('#acuenta').textContent = n ? `${n} materia(s) seleccionada(s)` : ''; };
+      C.querySelectorAll('.ac').forEach(c => c.onchange = cuenta);
+      $('#atodas').onchange = e => { C.querySelectorAll('.ac').forEach(c => c.checked = e.target.checked); cuenta(); };
     };
-    $('#aa').onchange = () => $('#aadd').disabled = !$('#aa').value;
+    $('#ag').onchange = pintarCursos;
     $('#aadd').onclick = async () => {
-      const fila = {docente_id:did, grupo_id:+$('#ag').value, asignatura_id:+$('#aa').value};
-      const {error} = await sb.from('asignaciones_docente').insert(fila);
-      if (error) return toast(traducir(error), 'mal');
-      ad.push(fila); toast('Materia asignada.', 'ok'); pintar();
+      const gid = +$('#ag').value, filas = [...A.querySelectorAll('.ac:checked')].map(c => ({docente_id:did, grupo_id:gid, asignatura_id:+c.value}));
+      if (!filas.length) return;
+      $('#aadd').disabled = true;
+      const {error} = await sb.from('asignaciones_docente').insert(filas);
+      if (error){ $('#aadd').disabled = false; return toast(traducir(error), 'mal'); }
+      ad.push(...filas); toast(filas.length > 1 ? `${filas.length} materias asignadas.` : 'Materia asignada.', 'ok');
+      pintar(); $('#ag').value = String(gid); $('#ag').onchange();
     };
     A.querySelectorAll('button[data-q]').forEach(b => b.onclick = async () => {
       const [gid, aid] = b.dataset.q.split(':').map(Number);
