@@ -240,6 +240,7 @@ select,input[type=email],input[type=password],input.busca,input.txt{border:1.5px
 main{min-width:0}
 .wrap{max-width:120rem}
 th.ev,table.n th:nth-last-child(-n+3),table.n td.z,table.n td.t{text-align:center}
+table.n td.ci{text-align:center}table.n th{text-align:center}table.n th:nth-child(1),table.n th:nth-child(2){text-align:left}
 .deleva{display:flex;align-items:center;justify-content:center;width:1.9rem;height:1.9rem;padding:0;margin:.35rem auto 0;border-radius:8px}
 .deleva .ic{width:1rem;height:1rem}
 input[type=file]{max-width:100%}
@@ -587,7 +588,7 @@ async function cargarTabla(grupo, asig, unidad){
     ${bloqueada ? '' : `<div class="barra">${niv.peso_cortos > 0 ? '<button class="btn sec" data-t="corto">+ Corto</button>' : ''}<button class="btn sec" data-t="actividad">+ Actividad</button>${evs.some(e => e.tipo === 'examen') ? '' : '<button class="btn sec" data-t="examen">+ Examen</button>'}</div>`}
     ${evs.length ? '' : '<p class="aviso">Aún no hay columnas. Agrégalas con los botones y escribe las notas; el total se calcula solo.</p>'}
     <div class="scroll"><table class="n"><thead><tr><th>No.</th><th>Alumno</th>${evs.map(e => `<th class="ev" data-e="${e.id}" title="${esc(nombreEv(e))}. ${dir ? 'Clic para cambiar el sobre cuánto o borrar la columna' : 'Clic para cambiar el sobre cuánto'}">${abrEv(e)}<small>/${+e.valor_maximo}</small>${dir && e.tipo !== 'examen' ? `<button type="button" class="deleva" data-del="${e.id}" title="Eliminar esta columna" aria-label="Eliminar ${esc(nombreEv(e))}">${ico('papelera')}</button>` : ''}</th>`).join('')}<th>Zona<small>/40</small></th><th>PMA<small>/${niv.pma_max}</small></th><th>Total<small>/100</small></th></tr></thead><tbody>
-    ${filas.map(({i, a}, n) => `<tr data-i="${i.id}"><td>${n + 1}</td><td>${esc(a.apellidos)}, ${esc(a.nombres)}</td>${evs.map(e => { const v = C[e.id + ':' + i.id] ?? ''; return `<td><input class="nota" data-e="${e.id}" data-i="${i.id}" data-o="${v}" value="${v}" inputmode="decimal" aria-label="${esc(nombreEv(e))}, ${esc(a.nombres)} ${esc(a.apellidos)}" ${dis}></td>`; }).join('')}<td class="z">0</td><td><input class="nota pma" data-i="${i.id}" data-o="${P[i.id] ?? ''}" value="${P[i.id] ?? ''}" inputmode="decimal" aria-label="PMA, ${esc(a.nombres)} ${esc(a.apellidos)}" ${dis}></td><td class="t">0</td></tr>`).join('')}</tbody></table></div></div>
+    ${filas.map(({i, a}, n) => `<tr data-i="${i.id}"><td>${n + 1}</td><td>${esc(a.apellidos)}, ${esc(a.nombres)}</td>${evs.map(e => { const v = C[e.id + ':' + i.id] ?? ''; return `<td class="ci"><input class="nota" data-e="${e.id}" data-i="${i.id}" data-o="${v}" value="${v}" inputmode="decimal" aria-label="${esc(nombreEv(e))}, ${esc(a.nombres)} ${esc(a.apellidos)}" ${dis}></td>`; }).join('')}<td class="z">0</td><td class="ci"><input class="nota pma" data-i="${i.id}" data-o="${P[i.id] ?? ''}" value="${P[i.id] ?? ''}" inputmode="decimal" aria-label="PMA, ${esc(a.nombres)} ${esc(a.apellidos)}" ${dis}></td><td class="t">0</td></tr>`).join('')}</tbody></table></div></div>
     <div class="panel"><h3>Estadística</h3><div class="scroll"><table class="est"><thead><tr>${rangos.map(r => `<th>${r}</th>`).join('')}</tr></thead><tbody><tr>${rangos.map((r, k) => `<td id="e${k}">0</td>`).join('')}</tr></tbody></table></div></div>`;
 
   const refrescar = async () => {
