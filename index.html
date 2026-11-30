@@ -557,6 +557,7 @@ async function vistaNotas(){
 
 async function cargarTabla(grupo, asig, unidad){
   const T = $('#tabla'); T.innerHTML = '<p class="mut">Cargando alumnos…</p>';
+  if (/^(behavior|homework)$/i.test(String(asig.nombre).trim())){ T.innerHTML = `<div class="panel"><h3>${esc(asig.nombre)}</h3><p class="aviso">Esta nota no se ingresa aquí. La escribe el maestro encargado de grado y sección en el módulo Actitudinales, en Conducta y tareas: una sola nota por alumno al final de la unidad.</p></div>`; return; }
   const {data:ins, error:e1} = await sb.from('inscripciones').select('id,alumno_id').eq('grupo_id', grupo.id);
   if (e1){ T.innerHTML = `<p class="err">${esc(traducir(e1))}</p>`; return; }
   if (!ins.length){ T.innerHTML = `<div class="panel"><p><b>${esc(grupo.nom)}</b> todavía no tiene alumnos inscritos en el año ${esc(anio.nombre)}. Si ya subiste el Excel de alumnos, revisa que incluya este grado y esta sección.</p></div>`; return; }
@@ -955,7 +956,7 @@ async function vistaAsignaciones(){
       <div class="sel"><label>Grado y sección<select id="ag"><option value="">Elegir…</option>${gOk.map(x => `<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label></div>
       <div id="aa"></div>
       <button class="btn pie" id="aadd" disabled>Agregar</button></div>
-      <div class="panel"><h3>Encargado de grado</h3><p class="mut">El encargado de grado envía las boletas y, en Preprimaria, ingresa los actitudinales. Hay uno por grado y sección.</p>
+      <div class="panel"><h3>Encargado de grado</h3><p class="mut">El encargado de grado envía las boletas, ingresa Behavior y Homework y, en Preprimaria, también los actitudinales. Hay uno por grado y sección.</p>
       ${meEnc.length ? `<ul>${meEnc.map(x => `<li>${esc(gnom[x.grupo_id])} <button class="btn sec" data-e="${x.grupo_id}">Quitar</button></li>`).join('')}</ul>` : '<p class="mut">No es encargado de ningún grado.</p>'}
       <div class="sel"><label>Grado y sección<select id="eg"><option value="">Elegir…</option>${gOk.map(x => `<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label></div>
       <button class="btn pie" id="eadd">Marcar como encargado</button></div>`;
@@ -1062,9 +1063,15 @@ async function vistaCorreos(){
 /* ---------- Actitudinales (Preprimaria): solo la literal por alumno ---------- */
 async function vistaActitudinales(){
   const M = $('#main'); M.innerHTML = '<p class="mut">Cargando…</p>';
-  const {data:gr, error} = await sb.rpc('grupos_actitudinales');
-  if (error){ M.innerHTML = `<p class="err">${esc(traducir(error))}</p>`; return; }
-  if (!gr.length){ M.innerHTML = '<div class="panel"><h2>Actitudinales</h2><p>No tienes grupos de Preprimaria disponibles. Si eres encargado de grado, pídele a coordinación que te marque en Asignaciones.</p></div>'; return; }
+  const [r1, r2] = await Promise.all([sb.rpc('grupos_actitudinales'), sb.rpc('grupos_conducta')]);
+  if (r1.error){ M.innerHTML = `<p class="err">${esc(traducir(r1.error))}</p>`; return; }
+  const gr = r1.data || [], gc = r2.error ? [] : (r2.data || []);
+  if (!gr.length && !gc.length){ M.innerHTML = '<div class="panel"><h2>Actitudinales</h2><p>No tienes grupos disponibles. Si eres encargado de grado, pídele a coordinación que te marque en Asignaciones.</p></div>'; return; }
+  M.innerHTML = '<div id="pAct"></div><div id="pCon"></div>';
+  if (gc.length) panelConducta($('#pCon'), gc);
+  if (gr.length) await panelActitudinales($('#pAct'), gr);
+}
+async function panelActitudinales(M, gr){
   M.innerHTML = `<div class="panel"><h2>Actitudinales de Preprimaria</h2><p class="mut">Elige grado, periodo y alumno. Para cada aspecto elige solo la literal (A a D); se guarda al elegirla.</p>
     <div class="sel"><label>Grado y sección<select id="ag"><option value="">Elegir…</option>${gr.map(x => `<option value="${x.grupo_id}">${esc(x.grado)} ${esc(x.seccion)}</option>`).join('')}</select></label>
     <label>Periodo<select id="au" disabled></select></label><label>Alumno<select id="aal" disabled></select></label></div>
@@ -1102,6 +1109,41 @@ async function vistaActitudinales(){
   $('#au').onchange = pintar; $('#aal').onchange = pintar;
   const mover = d => { const s = $('#aal'), k = s.selectedIndex + d; if (k >= 0 && k < s.options.length){ s.selectedIndex = k; pintar(); } };
   $('#aant').onclick = () => mover(-1); $('#asig').onclick = () => mover(1);
+}
+
+/* ---------- Conducta y tareas (Behavior y Homework): una sola nota por alumno y unidad ---------- */
+async function panelConducta(P, gc){
+  P.innerHTML = `<div class="panel"><h2>Conducta y tareas (Behavior y Homework)</h2><p class="mut">Una sola nota por alumno al final de la unidad, de 0 a 100. No lleva cortos, actividades ni examen. En Preprimaria la boleta la muestra como literal (A a D); de Primero a Onceavo, como nota.</p>
+    <div class="sel"><label>Grado y sección<select id="cg"><option value="">Elegir…</option>${gc.map(x => `<option value="${x.grupo_id}">${esc(x.grado)} ${esc(x.seccion)}</option>`).join('')}</select></label>
+    <label>Periodo<select id="cu" disabled></select></label></div></div><div id="ctab"></div>`;
+  let G = null, alum = [], asg = [], NC = {};
+  const lit = v => { const r = Math.round(v); return r >= 86 ? 'A' : r >= 70 ? 'B' : r >= 60 ? 'C' : 'D'; };
+  const pintar = () => {
+    const T = $('#ctab'), u = +$('#cu').value; if (!G || !u){ T.innerHTML = ''; return; }
+    T.innerHTML = `<div class="panel"><div class="scroll"><table class="n"><thead><tr><th>No.</th><th>Alumno</th>${asg.map(s => `<th>${esc(s.nombre)}<small>${s.escala === 'literal' ? '0-100 (se guarda A-D)' : '/100'}</small></th>`).join('')}</tr></thead><tbody>
+      ${alum.map((a, n) => `<tr><td>${n + 1}</td><td>${esc(a.apellidos)}, ${esc(a.nombres)}</td>${asg.map(s => { const v = NC[`${a.inscripcion_id}:${s.id}:${u}`] ?? ''; return `<td class="ci"><input class="nota" data-i="${a.inscripcion_id}" data-a="${s.id}" data-o="${v}" value="${v}" inputmode="decimal" aria-label="${esc(s.nombre)}, ${esc(a.nombres)} ${esc(a.apellidos)}"></td>`; }).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+    T.querySelectorAll('input.nota').forEach(el => el.onchange = async () => {
+      const raw = el.value.trim().replace(',', '.'), s = asg.find(x => x.id === +el.dataset.a);
+      if (raw === el.dataset.o) return;
+      if (raw !== '' && (!/^\d{1,3}(\.\d{1,2})?$/.test(raw) || +raw > 100)){ el.classList.add('malo'); return toast('Escribe un número entre 0 y 100.', 'mal'); }
+      const {error} = await sb.rpc('guardar_nota_unica', {p_inscripcion:el.dataset.i, p_asignatura:+el.dataset.a, p_unidad:u, p_valor:raw});
+      if (error){ el.classList.add('malo'); return toast(traducir(error), 'mal'); }
+      el.classList.remove('malo');
+      const nv = raw === '' ? '' : s.escala === 'literal' ? lit(+raw) : String(+raw);
+      NC[`${el.dataset.i}:${s.id}:${u}`] = nv; el.value = nv; el.dataset.o = nv; toast('Guardado.', 'ok');
+    });
+  };
+  $('#cg').onchange = async () => {
+    const gid = +$('#cg').value; G = gc.find(x => x.grupo_id === gid); $('#ctab').innerHTML = '';
+    if (!G){ $('#cu').disabled = true; return; }
+    const [a, n, h] = await Promise.all([sb.rpc('alumnos_actitudinal', {p_grupo:gid}), sb.rpc('notas_conducta_grupo', {p_grupo:gid}), sb.from('asignaturas').select('id,nombre,orden,escala').eq('grado_id', G.grado_id).eq('activa', true).order('orden')]);
+    const fallo = [a, n, h].find(r => r.error); if (fallo) return toast(traducir(fallo.error), 'mal');
+    alum = a.data; asg = h.data.filter(x => /^(behavior|homework)$/i.test(String(x.nombre).trim())); NC = {};
+    n.data.forEach(x => NC[`${x.inscripcion_id}:${x.asignatura_id}:${x.unidad}`] = /^\d/.test(x.valor) ? String(+x.valor) : x.valor);
+    $('#cu').innerHTML = [1, 2, 3, 4].map(k => `<option value="${k}">${esc((G.etiquetas && G.etiquetas[k - 1]) || 'Unidad ' + k)}</option>`).join('');
+    $('#cu').disabled = false; pintar();
+  };
+  $('#cu').onchange = pintar;
 }
 
 /* ---------- Listado de maestros ---------- */
