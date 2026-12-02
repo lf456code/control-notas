@@ -284,6 +284,9 @@ header.top{padding-top:.55rem;padding-bottom:.55rem}
 @media(max-width:700px){.fm-e{height:44px}.fm-s{width:100px}}
 @media print{.fm{display:none!important}}
 @media(prefers-reduced-motion:reduce){.lp,.fm-e,.fm-sw,.fm-s{animation:none}}
+.exp-box{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;margin:.6rem 0;background:#fff}
+.exp-box b{display:block;font-size:.85rem;margin-bottom:.35rem;color:var(--deep)}
+.exp-box textarea{width:100%;box-sizing:border-box;font:inherit;resize:vertical}
 </style>
 </head>
 <body>
@@ -312,6 +315,7 @@ const MODULOS = [
   {id:'boletas',n:'Boletas',r:[...DIR,'docente'],f:()=>vistaBoletas()},
   {id:'listados',n:'Listados',r:[...DIR,'subcoordinador'],f:()=>vistaListados()},
   {id:'comentarios',n:'Comentarios',r:DIR,f:()=>vistaComentarios()},
+  {id:'expedientes',n:'Expedientes',r:[...DIR,'subcoordinador'],f:()=>vistaExpedientes()},
   {id:'importar',n:'Importar datos',r:['administrador'],f:()=>vistaImportar()},
   {id:'catalogo',n:'Asignaturas',r:['administrador'],f:()=>vistaCatalogo()},
   {id:'grupos',n:'Grados y secciones',r:['administrador'],f:()=>vistaGrupos()},
@@ -335,6 +339,7 @@ const ICO = {
   boletas:'<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
   listados:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   comentarios:'<path d="M21 12a8 8 0 01-11.6 7.1L3 21l1.9-5.4A8 8 0 1121 12z"/>',
+  expedientes:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
   importar:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
   catalogo:'<path d="M4 4.5A2.5 2.5 0 016.5 2H20v17H6.5A2.5 2.5 0 004 21.5z"/><path d="M4 21.5V4.5"/>',
   grupos:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -477,7 +482,7 @@ async function entrar(user){
 
 function vistaApp(){
   const mods = MODULOS.filter(m => m.r.includes(perfil.rol) && (perfil.rol === 'administrador' || (perfil.permisos || {})[m.id] !== 'ninguno') && (m.id !== 'boletas' || perfil.rol !== 'docente' || (perfil.boletasEnc || []).length));
-  $('#app').innerHTML = `<header class="top"><img class="logo hlogo" src="logo-encabezado.png" alt="" onerror="logoFalla(this)"><div class="tit"><b>${esc(CONFIG.COLEGIO)}</b><small>Control de notas${anio ? ', año ' + esc(anio.nombre) : ''} · versión 30-nov-D</small></div>
+  $('#app').innerHTML = `<header class="top"><img class="logo hlogo" src="logo-encabezado.png" alt="" onerror="logoFalla(this)"><div class="tit"><b>${esc(CONFIG.COLEGIO)}</b><small>Control de notas${anio ? ', año ' + esc(anio.nombre) : ''} · versión 2-dic-A</small></div>
     <div class="user"><span>${esc(perfil.nombres)} ${esc(perfil.apellidos)}</span><em>${ROLES[perfil.rol]}</em><button class="btn sec" id="out" aria-label="Salir" title="Salir">${ico('salir')}</button></div></header>
     <div class="mbar no-print"><button type="button" id="menubtn" aria-label="Abrir menú" aria-expanded="false">${ico('hamb')}Menú</button><span id="modact"></span></div>
     <div class="nav-fondo no-print" id="navfondo"></div>
@@ -840,16 +845,21 @@ async function vistaUsuarios(){
     if (u.rol === 'administrador'){ toast('El administrador siempre tiene acceso total.', 'mal'); return; }
     const {data:pm, error} = await sb.from('permisos_modulo').select('modulo,nivel').eq('perfil_id', u.id);
     if (error) return toast(traducir(error), 'mal');
+    const conIdioma = ['coordinador', 'subcoordinador'].includes(u.rol);
+    const {data:pi} = conIdioma ? await sb.from('perfiles').select('idiomas_exp').eq('id', u.id).maybeSingle() : {data:null};
+    const idis = (pi && pi.idiomas_exp) || [];
     const act = Object.fromEntries((pm || []).map(x => [x.modulo, x.nivel]));
-    const LEC = {actitudinales:1, notas:1, inasistencias:1, unidades:1, solvencia:1, comentarios:1, asignaciones:1, boletas:0, listados:0, maestros:0};
+    const LEC = {actitudinales:1, notas:1, inasistencias:1, unidades:1, solvencia:1, comentarios:1, expedientes:1, asignaciones:1, boletas:0, listados:0, maestros:0};
     const mods = MODULOS.filter(m => m.id in LEC && m.f && m.r.includes(u.rol));
     H.innerHTML = `<div class="panel"><h3>Módulos de ${esc(u.apellidos)}, ${esc(u.nombres)} (${esc(ROLES[u.rol])})</h3><p class="mut">Solo aparecen los módulos que su rol permite. Aquí puedes dejar uno en solo lectura o quitarlo.</p>
       <div class="scroll"><table><thead><tr><th>Módulo</th><th>Acceso</th></tr></thead><tbody>${mods.map(m => `<tr><td>${esc(m.n)}</td><td><select data-pm="${m.id}"><option value="">${LEC[m.id] ? 'Edición (según su rol)' : 'Con acceso'}</option>${LEC[m.id] ? `<option value="lectura" ${act[m.id] === 'lectura' ? 'selected' : ''}>Solo lectura</option>` : ''}<option value="ninguno" ${act[m.id] === 'ninguno' ? 'selected' : ''}>Sin acceso</option></select></td></tr>`).join('')}</tbody></table></div>
+      ${conIdioma ? `<p class="usr-sub">Expedientes: idioma que maneja <span class="mut">(solo puede escribir en el idioma marcado)</span></p><div class="chks"><label><input type="checkbox" data-idi="es" ${idis.includes('es') ? 'checked' : ''}> Español</label> <label><input type="checkbox" data-idi="en" ${idis.includes('en') ? 'checked' : ''}> English</label></div>` : ''}
       <button class="btn pie" id="upg">Guardar módulos</button></div>`;
     $('#upg').onclick = async () => {
       const filas = [...H.querySelectorAll('select[data-pm]')].filter(x => x.value).map(x => ({perfil_id:u.id, modulo:x.dataset.pm, nivel:x.value}));
       let r = await sb.from('permisos_modulo').delete().eq('perfil_id', u.id);
       if (!r.error && filas.length) r = await sb.from('permisos_modulo').insert(filas);
+      if (!r.error && conIdioma) r = await sb.from('perfiles').update({idiomas_exp:[...H.querySelectorAll('input[data-idi]:checked')].map(c => c.dataset.idi)}).eq('id', u.id);
       if (r.error) return toast(traducir(r.error), 'mal');
       toast('Módulos guardados. La persona los verá al volver a entrar.', 'ok');
     };
@@ -1607,6 +1617,86 @@ async function vistaComentarios(){
         cargar();
       } catch (e){ toast(traducir(e), 'mal'); b.disabled = false; }
     };
+  };
+}
+
+/* ---------- Expedientes (comentarios internos por idioma, fuera de la boleta) ---------- */
+const EXP_EN = {marzo:'March', mayo:'May', julio:'July', octubre:'October', recuperacion:'Remedial'};
+async function vistaExpedientes(){
+  const M = $('#main');
+  if (!anio){ M.innerHTML = '<div class="panel"><p>No hay un año escolar activo.</p></div>'; return; }
+  M.innerHTML = '<p class="mut">Cargando…</p>';
+  const rs = await Promise.all([sb.from('grados').select('id,nombre,orden,etiquetas_periodo'), sb.from('secciones').select('id,nombre'), gruposAnio('id,grado_id,seccion_id')]);
+  const fallo = rs.find(r => r.error);
+  if (fallo){ M.innerHTML = `<p class="err">${esc(traducir(fallo.error))}</p>`; return; }
+  const [g, s, gp] = rs.map(r => r.data), gr = Object.fromEntries(g.map(x => [x.id, x])), se = Object.fromEntries(s.map(x => [x.id, x.nombre]));
+  const propios = (['coordinador', 'subcoordinador'].includes(perfil.rol) && perfil.grados_ids && perfil.grados_ids.length) ? perfil.grados_ids : null;
+  const grupos = gp.filter(x => !propios || propios.includes(x.grado_id)).map(x => ({...x, grado:gr[x.grado_id], nom:gr[x.grado_id].nombre + ' ' + se[x.seccion_id]}))
+    .sort((a, b) => a.grado.orden - b.grado.orden || a.nom.localeCompare(b.nom));
+  if (!grupos.length){ M.innerHTML = '<div class="panel"><p>Aún no hay grupos creados para este año.</p></div>'; return; }
+  const puede = id => perfil.rol === 'administrador' || (['coordinador', 'subcoordinador'].includes(perfil.rol) && (perfil.idiomas_exp || []).includes(id) && (perfil.permisos || {}).expedientes !== 'lectura');
+  const NOMIDI = {es:'Español', en:'English'};
+  M.innerHTML = `<div class="panel"><h2>Expedientes</h2>
+    <p class="mut">Comentarios internos de cada alumno por periodo, en español y en inglés. No aparecen en la boleta. Elige un grupo y haz clic en el nombre del alumno para abrir su expediente.</p>
+    <div class="sel"><label>Grado y sección<select id="xg"><option value="">Elegir…</option>${grupos.map(x => `<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label></div></div><div id="xtab"></div><div id="xexp"></div>`;
+  $('#xg').onchange = () => cargar();
+  const cargar = async () => {
+    const x = grupos.find(z => String(z.id) === $('#xg').value), T = $('#xtab'), D = $('#xexp'); D.innerHTML = '';
+    if (!x){ T.innerHTML = ''; return; }
+    T.innerHTML = '<p class="mut">Cargando alumnos…</p>';
+    const {data:ins, error} = await sb.from('inscripciones').select('id,alumno_id').eq('grupo_id', x.id);
+    if (error){ T.innerHTML = `<p class="err">${esc(traducir(error))}</p>`; return; }
+    if (!ins.length){ T.innerHTML = '<div class="panel"><p>Este grupo todavía no tiene alumnos inscritos.</p></div>'; return; }
+    const [ra, rc] = await Promise.all([
+      sb.from('alumnos').select('id,nombres,apellidos').in('id', ins.map(i => i.alumno_id)),
+      sb.from('expediente_comentarios').select('inscripcion_id,idioma,unidad,texto').in('inscripcion_id', ins.map(i => i.id))
+    ]);
+    if (ra.error || rc.error){ T.innerHTML = `<p class="err">${esc(traducir(ra.error || rc.error))}</p>`; return; }
+    const ali = Object.fromEntries(ra.data.map(a => [a.id, a])), previo = {};
+    rc.data.forEach(c => { previo[c.inscripcion_id + '|' + c.idioma + '|' + c.unidad] = c.texto; });
+    const filas = ins.map(i => ({i, a:ali[i.alumno_id]})).filter(f => f.a).sort((p, q) => (p.a.apellidos + p.a.nombres).localeCompare(q.a.apellidos + q.a.nombres));
+    const cuenta = (id, idi) => [1, 2, 3, 4, 5].filter(u => previo[id + '|' + idi + '|' + u]).length;
+    const etiquetas = idi => {
+      const es = [...(x.grado.etiquetas_periodo || [])].slice(0, 4); while (es.length < 4) es.push('Unidad ' + (es.length + 1)); es.push('Recuperación');
+      return idi === 'es' ? es : es.map(e => EXP_EN[norm(e)] || e);
+    };
+    const tabla = () => {
+      T.innerHTML = `<div class="panel"><div class="scroll"><table><thead><tr><th>No.</th><th>Alumno</th><th>Español</th><th>English</th></tr></thead><tbody>
+        ${filas.map((f, n) => `<tr><td>${n + 1}</td><td><button class="lnk" data-e="${f.i.id}">${esc(f.a.apellidos)}, ${esc(f.a.nombres)}</button></td><td data-l="Español">${cuenta(f.i.id, 'es')} de 5</td><td data-l="English">${cuenta(f.i.id, 'en')} de 5</td></tr>`).join('')}
+        </tbody></table></div></div>`;
+      T.querySelectorAll('button[data-e]').forEach(b => b.onclick = () => abrir(b.dataset.e, null));
+    };
+    const abrir = (id, idi) => {
+      const f = filas.find(z => z.i.id === id); if (!f) return;
+      idi = idi || (puede('en') && !puede('es') ? 'en' : 'es');
+      const ed = puede(idi), et = etiquetas(idi);
+      D.innerHTML = `<div class="panel"><h3>${esc(f.a.apellidos)}, ${esc(f.a.nombres)} <span class="mut">· ${esc(x.nom)}</span></h3>
+        <div class="barra">${['es', 'en'].map(k => `<button class="btn ${k === idi ? '' : 'sec'}" data-i="${k}">${NOMIDI[k]}</button>`).join('')}<button class="btn sec" id="xcer">Cerrar</button></div>
+        ${ed ? '' : '<p class="aviso">Solo lectura: tu usuario no maneja el expediente en este idioma.</p>'}
+        ${et.map((e, k) => `<div class="exp-box"><b>${esc(e.toUpperCase())}:</b><textarea data-u="${k + 1}" maxlength="2000" rows="3" ${ed ? '' : 'disabled'}>${esc(previo[id + '|' + idi + '|' + (k + 1)] || '')}</textarea></div>`).join('')}
+        ${ed ? `<button class="btn pie" id="xgd">Guardar expediente en ${idi === 'es' ? 'español' : 'inglés'}</button>` : ''}</div>`;
+      D.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => abrir(id, b.dataset.i));
+      $('#xcer').onclick = () => { D.innerHTML = ''; };
+      if (ed) $('#xgd').onclick = async () => {
+        const b = $('#xgd'); b.disabled = true;
+        try {
+          const subir = [], quitar = [];
+          D.querySelectorAll('textarea[data-u]').forEach(t => {
+            const u = Number(t.dataset.u), v = t.value.trim(), antes = previo[id + '|' + idi + '|' + u];
+            if (v && v !== antes) subir.push({inscripcion_id:id, idioma:idi, unidad:u, texto:v, actualizado_por:perfil.id, actualizado_en:new Date().toISOString()});
+            else if (!v && antes) quitar.push(u);
+          });
+          if (subir.length){ const {error} = await sb.from('expediente_comentarios').upsert(subir, {onConflict:'inscripcion_id,idioma,unidad'}); if (error) throw error; }
+          if (quitar.length){ const {error} = await sb.from('expediente_comentarios').delete().eq('inscripcion_id', id).eq('idioma', idi).in('unidad', quitar); if (error) throw error; }
+          subir.forEach(r => { previo[id + '|' + idi + '|' + r.unidad] = r.texto; });
+          quitar.forEach(u => { delete previo[id + '|' + idi + '|' + u]; });
+          toast(`Guardado: ${subir.length} nuevo(s) o cambiado(s), ${quitar.length} quitado(s).`, 'ok');
+          tabla(); b.disabled = false;
+        } catch (e){ toast(traducir(e), 'mal'); b.disabled = false; }
+      };
+      D.scrollIntoView({behavior:'smooth'});
+    };
+    tabla();
   };
 }
 
