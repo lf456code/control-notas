@@ -287,6 +287,28 @@ header.top{padding-top:.55rem;padding-bottom:.55rem}
 .exp-box{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;margin:.6rem 0;background:#fff}
 .exp-box b{display:block;font-size:.85rem;margin-bottom:.35rem;color:var(--deep)}
 .exp-box textarea{width:100%;box-sizing:border-box;font:inherit;resize:vertical}
+.acc{border:1px solid var(--line);border-radius:10px;margin:.4rem 0;background:#fff}
+.acc>summary{display:flex;align-items:center;gap:.6rem;padding:.6rem .9rem;cursor:pointer;list-style:none}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::before{content:'▸';display:inline-block;color:var(--mut);transition:transform .15s}
+.acc[open]>summary::before{transform:rotate(90deg)}
+.acc[open]>summary{border-bottom:1px solid var(--line)}
+.acc-main{flex:1;min-width:0}.acc-main b{display:block;font-weight:600}.acc-main small{display:block}
+.acc-body{padding:.8rem .9rem 1rem}
+.acc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.8rem 1.2rem;margin-bottom:.8rem}
+.acc-f .k{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:.15rem}
+.acc-f .mat{margin:.2rem 0 0}ul.mat{margin:.2rem 0 0;padding-left:1.1rem}
+.usr .acc-body select{border-color:var(--line);background:#fff}
+.usr-slot{margin-top:.8rem}.usr-slot .panel{margin:0}
+.asg .sm{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;flex:1;min-width:0}
+.asg .num{display:grid;place-items:center;min-width:1.8rem;height:1.8rem;border-radius:50%;background:var(--mint);font-weight:700;font-size:.85rem}
+.asg .nm{font-weight:600}.asg .mov{margin-left:auto;white-space:nowrap}.asg .mov .btn{padding:.1rem .5rem;min-height:2rem}
+.asg-body{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.7rem 1rem;padding:.8rem .9rem 1rem}
+.asg-body label{display:flex;flex-direction:column;gap:.2rem;font-size:.85rem;color:var(--mut)}
+.asg-body label.chk{flex-direction:row;align-items:center;color:inherit;font-size:.92rem}
+.asg-body input[type=text],.asg-body input[type=number],.asg-body select{box-sizing:border-box;font:inherit;padding:.4rem .55rem;border:1px solid var(--line);border-radius:8px;width:100%}
+.asg-comp{grid-column:1/-1}.asg.nueva{background:var(--mint)}.asg.inact .nm{opacity:.55}
+.copia{margin-top:1rem}
 .cat-tab input[type=text],.cat-tab input[type=number],.cat-tab select{box-sizing:border-box;font:inherit;padding:.3rem .45rem;border:1px solid var(--line);border-radius:6px;width:100%;min-width:7rem}
 .cat-tab input[type=number]{width:4.5rem;min-width:0}.cat-tab td{padding:.3rem .35rem;vertical-align:middle}
 .cat-tab tr.inact td{opacity:.55}.cat-tab tr.nueva td{background:var(--mint)}
@@ -840,7 +862,7 @@ function selGrados(host, sel, g, nv){
 }
 const resumenGrados = (ids, g) => (!ids || !ids.length || ids.length >= g.length) ? 'Todos' : g.filter(x => ids.includes(x.id)).map(x => x.nombre).join(', ');
 
-async function vistaUsuarios(){
+async function vistaUsuarios(abrir){
  const M = $('#main'); M.innerHTML = '<p class="mut">Cargando…</p>';
  const [{data, error}, {data:g0}, {data:nv0}] = await Promise.all([sb.rpc('lista_usuarios'), sb.from('grados').select('id,nombre,orden,nivel_id').order('orden'), sb.from('niveles').select('id,nombre').order('id')]);
  if (error){ M.innerHTML = `<p class="err">${esc(traducir(error))}</p>`; return; }
@@ -852,8 +874,17 @@ async function vistaUsuarios(){
  <div class="usr-form"><label>Correo<input class="txt" id="uc"></label><label>Rol<select id="ur">${opc('docente')}</select></label><label>Nombres<input class="txt" id="un"></label><label>Apellidos<input class="txt" id="up"></label></div>
  <p class="usr-sub">Grados que atiende <span class="mut">(sin marcar = todos los grados)</span></p><div id="ugn"></div>
  <button class="btn" id="ua">Registrar usuario</button></details>
- <div class="panel"><div class="scroll"><table><thead><tr><th>Nombre</th><th>Rol</th><th>Grados</th><th>Módulos</th><th>Estado</th></tr></thead><tbody>
- ${data.map(u => { const rg = resumenGrados(u.grados_ids, g0); return `<tr><td><b>${esc(u.apellidos)}, ${esc(u.nombres)}</b><small class="mut">${esc(u.correo)}</small></td><td data-l="Rol"><select data-r="${u.id}">${opc(u.rol)}</select></td><td data-l="Grados"><span class="gr" title="${esc(rg)}">${esc(rg)}</span><button class="lnk" data-g="${u.id}">Cambiar</button></td><td data-l="Módulos"><button class="lnk" data-p="${u.id}">Permisos</button></td><td data-l="Estado"><button class="tag ${u.activo ? 'ok' : 'mal'}" data-a="${u.id}">${u.activo ? 'Activo' : 'Inactivo'}</button></td></tr>`; }).join('')}</tbody></table></div></div><div id="ugp"></div></div>`;
+ <div class="panel"><input id="uq" class="busca" placeholder="Buscar por nombre o correo" aria-label="Buscar usuario">
+ <p class="mut">Toca un nombre para ver y cambiar su rol, grados, módulos y estado.</p><div id="ulis">
+ ${data.map(u => { const rg = resumenGrados(u.grados_ids, g0); return `<details class="acc usr-item" data-q="${esc((u.apellidos + ' ' + u.nombres + ' ' + u.correo).toLowerCase())}" ${u.id === abrir ? 'open' : ''}>
+ <summary><span class="acc-main"><b>${esc(u.apellidos)}, ${esc(u.nombres)}</b><small class="mut">${esc(u.correo)}</small></span><span class="tag rolt">${esc(ROLES[u.rol])}</span><span class="tag ${u.activo ? 'ok' : 'mal'}">${u.activo ? 'Activo' : 'Inactivo'}</span></summary>
+ <div class="acc-body"><div class="acc-grid">
+ <div class="acc-f"><span class="k">Rol</span><div><select data-r="${u.id}">${opc(u.rol)}</select></div></div>
+ <div class="acc-f"><span class="k">Grados</span><div>${esc(rg)} <button class="lnk" data-g="${u.id}">Cambiar</button></div></div>
+ <div class="acc-f"><span class="k">Módulos</span><div><button class="lnk" data-p="${u.id}">Permisos</button></div></div>
+ <div class="acc-f"><span class="k">Estado</span><div><button class="tag ${u.activo ? 'ok' : 'mal'}" data-a="${u.id}">${u.activo ? 'Activo' : 'Inactivo'}</button></div></div>
+ </div><div class="usr-slot"></div></div></details>`; }).join('')}</div></div></div>`;
+ $('#uq').oninput = () => { const q = $('#uq').value.trim().toLowerCase(); M.querySelectorAll('.usr-item').forEach(d => { d.hidden = !!q && !d.dataset.q.includes(q); }); };
  const getNuevos = selGrados($('#ugn'), [], g0, nv0);
  $('#ua').onclick = async () => {
  const v = id => $('#' + id).value.trim();
@@ -863,7 +894,7 @@ async function vistaUsuarios(){
  toast('Usuario registrado.', 'ok'); vistaUsuarios();
  };
  M.querySelectorAll('button[data-p]').forEach(b => b.onclick = async () => {
- const u = data.find(x => x.id === b.dataset.p), H = $('#ugp');
+ const u = data.find(x => x.id === b.dataset.p), H = b.closest('.usr-item').querySelector('.usr-slot');
  if (u.rol === 'administrador'){ toast('El administrador siempre tiene acceso total.', 'mal'); return; }
  const {data:pm, error} = await sb.from('permisos_modulo').select('modulo,nivel').eq('perfil_id', u.id);
  if (error) return toast(traducir(error), 'mal');
@@ -888,26 +919,27 @@ async function vistaUsuarios(){
  H.scrollIntoView({behavior:'smooth'});
  });
  M.querySelectorAll('button[data-g]').forEach(b => b.onclick = () => {
- const u = data.find(x => x.id === b.dataset.g), H = $('#ugp');
+ const u = data.find(x => x.id === b.dataset.g), H = b.closest('.usr-item').querySelector('.usr-slot');
  H.innerHTML = `<div class="panel"><h3>Grados de ${esc(u.apellidos)}, ${esc(u.nombres)}</h3><p class="mut">Sin marcar = todos los grados.</p><div id="ugs"></div><button class="btn pie" id="ugg">Guardar grados</button></div>`;
  const get = selGrados($('#ugs'), u.grados_ids || [], g0, nv0);
  $('#ugg').onclick = async () => {
  const {error} = await sb.from('perfiles').update({grados_ids:get()}).eq('id', u.id);
  if (error) return toast(traducir(error), 'mal');
- toast('Grados guardados.', 'ok'); vistaUsuarios();
+ toast('Grados guardados.', 'ok'); vistaUsuarios(u.id);
  };
  H.scrollIntoView({behavior:'smooth'});
  });
  M.querySelectorAll('select[data-r]').forEach(s => s.onchange = async () => {
  if (s.dataset.r === perfil.id){ toast('No puedes cambiar tu propio rol.', 'mal'); return vistaUsuarios(); }
  const {error} = await sb.from('perfiles').update({rol:s.value}).eq('id', s.dataset.r);
- error ? toast(traducir(error), 'mal') : toast('Rol actualizado.', 'ok');
+ if (error) return toast(traducir(error), 'mal');
+ data.find(x => x.id === s.dataset.r).rol = s.value; s.closest('.usr-item').querySelector('summary .rolt').textContent = ROLES[s.value]; toast('Rol actualizado.', 'ok');
  });
  M.querySelectorAll('button[data-a]').forEach(b => b.onclick = async () => {
  if (b.dataset.a === perfil.id) return toast('No puedes desactivarte a ti mismo.', 'mal');
  const u = data.find(x => x.id === b.dataset.a);
  const {error} = await sb.from('perfiles').update({activo:!u.activo}).eq('id', u.id);
- error ? toast(traducir(error), 'mal') : vistaUsuarios();
+ error ? toast(traducir(error), 'mal') : vistaUsuarios(u.id);
  });
 }
 
@@ -1188,9 +1220,14 @@ async function vistaMaestros(){
  const filas = data.map(u => ({Apellidos:u.apellidos, Nombres:u.nombres, Correo:u.correo, Rol:ROLES[u.rol], Grados:resumenGrados(u.grados_ids, g0), Materias:u.materias}));
  M.innerHTML = `<div class="panel"><h2>Listado de maestros</h2><p class="mut">Maestros activos con los grados que atienden y las materias asignadas en el año ${anio ? esc(anio.nombre) : ''}.</p>
  <input id="mq" class="busca" placeholder="Buscar por nombre o correo" aria-label="Buscar maestro"><div class="barra"><button class="btn sec" id="mdl">Descargar Excel</button></div><div id="mlis"></div></div>`;
+ const abiertos = new Set();
  const pintar = () => {
  const q = $('#mq').value.trim().toLowerCase(), f = filas.filter(x => !q || (x.Apellidos + ' ' + x.Nombres + ' ' + x.Correo).toLowerCase().includes(q));
- $('#mlis').innerHTML = `<p class="mut">${f.length} maestro(s)</p><div class="scroll"><table><thead><tr><th>Maestro</th><th>Correo</th><th>Rol</th><th>Grados</th><th>Materias asignadas</th></tr></thead><tbody>${f.map(x => `<tr><td>${esc(x.Apellidos)}, ${esc(x.Nombres)}</td><td>${esc(x.Correo)}</td><td>${esc(x.Rol)}</td><td>${esc(x.Grados)}</td><td>${esc(x.Materias || 'Sin materias')}</td></tr>`).join('')}</tbody></table></div>`;
+ const mat = t => { const v = String(t || '').trim(); if (!v) return '<span class="mut">Sin materias</span>'; return v.includes(';') ? `<ul class="mat">${v.split(';').map(x => x.trim()).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="mat">${esc(v)}</p>`; };
+ $('#mlis').innerHTML = `<p class="mut">${f.length} maestro(s). Toca un nombre para ver sus grados y materias.</p>${f.map(x => `<details class="acc" data-c="${esc(x.Correo)}" ${abiertos.has(x.Correo) ? 'open' : ''}><summary><span class="acc-main"><b>${esc(x.Apellidos)}, ${esc(x.Nombres)}</b><small class="mut">${esc(x.Correo)}</small></span><span class="tag">${esc(x.Rol)}</span></summary>
+ <div class="acc-body"><div class="acc-grid"><div class="acc-f"><span class="k">Correo</span><div>${esc(x.Correo)}</div></div><div class="acc-f"><span class="k">Rol</span><div>${esc(x.Rol)}</div></div><div class="acc-f"><span class="k">Grados</span><div>${esc(x.Grados)}</div></div></div>
+ <div class="acc-f"><span class="k">Materias asignadas</span>${mat(x.Materias)}</div></div></details>`).join('')}`;
+ $('#mlis').querySelectorAll('details[data-c]').forEach(d => { d.ontoggle = () => { d.open ? abiertos.add(d.dataset.c) : abiertos.delete(d.dataset.c); }; });
  };
  $('#mq').oninput = pintar; pintar();
  $('#mdl').onclick = () => typeof XLSX === 'undefined' ? toast('No se pudo cargar el lector de Excel. Recarga la página.', 'mal') : bajarXlsx(filas, 'Maestros', 'maestros.xlsx');
@@ -1428,6 +1465,7 @@ const SN = v => /^(s|si|sí|1|true|x)$/i.test(String(v ?? '').trim());
 const leerXlsx = async f => XLSX.utils.sheet_to_json((wb => wb.Sheets[wb.SheetNames[0]])(XLSX.read(await f.arrayBuffer())), {defval:''}).map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [norm(k), typeof v === 'string' ? v.trim() : v])));
 const bajarXlsx = (filas, hoja, nombre) => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filas), hoja); XLSX.writeFile(wb, nombre); };
 /* ---------- Asignaturas por grado: edición en pantalla (la carga masiva por Excel está en Importar datos) ---------- */
+/* ---------- Asignaturas por grado: edición en pantalla (la carga masiva por Excel está en Importar datos) ---------- */
 async function vistaCatalogo(){
  const M = $('#main');
  M.innerHTML = '<p class="mut">Cargando asignaturas…</p>';
@@ -1437,87 +1475,101 @@ async function vistaCatalogo(){
   if (fallo) throw fallo.error;
   [grados, todas, comp] = rs.map(r => r.data);
  };
- let grados = [], todas = [], comp = [], gid = null, filas = [], seq = 0, C = null;
+ let grados = [], todas = [], comp = [], gid = null, filas = [], seq = 0, C = null, abrirCopia = false;
  try { await bajar(); } catch (e){ M.innerHTML = `<div class="panel"><p class="err">${esc(traducir(e))}</p></div>`; return; }
  gid = grados.length ? grados[0].id : null;
- const ESC = {numerica:'Numérica (0 a 100)', literal:'Literal (A a D)', mixta:'Mixta'};
+ const ESC = {numerica:'Numérica (0 a 100)', literal:'Literal (A a D)', mixta:'Mixta'}, ESC_C = {numerica:'Numérica', literal:'Literal', mixta:'Mixta'};
  const firma = f => JSON.stringify([+f.orden, String(f.nombre).trim(), String(f.abreviatura || '').trim(), f.escala, String(f.area || '').trim(), !!f.es_calculada, !!f.activa, f.es_calculada ? [...f.comps].sort((a, b) => a - b) : []]);
  const sucia = f => f._nueva || firma(f) !== f._o;
  const armar = () => {
   filas = todas.filter(a => a.grado_id === gid).sort((a, b) => a.orden - b.orden || a.id - b.id).map(a => {
    const f = {id:a.id, nombre:a.nombre, abreviatura:a.abreviatura || '', orden:a.orden, escala:a.escala, area:a.area || '', es_calculada:!!a.es_calculada, activa:a.activa !== false,
-    comps:new Set(comp.filter(c => c.asignatura_id === a.id).map(c => c.componente_id)), _i:seq++};
+    comps:new Set(comp.filter(c => c.asignatura_id === a.id).map(c => c.componente_id)), _i:seq++, _open:false};
    f._o = firma(f); return f;
   });
  };
- const leer = () => C.querySelectorAll('tr[data-n]').forEach(tr => {
-  const f = filas[+tr.dataset.n], g = k => tr.querySelector(`[data-k="${k}"]`);
+ const leer = () => C.querySelectorAll('details[data-n]').forEach(d => {
+  const f = filas[+d.dataset.n], g = k => d.querySelector(`[data-k="${k}"]`);
   f.orden = g('orden').value; f.nombre = g('nombre').value; f.abreviatura = g('abreviatura').value; f.escala = g('escala').value;
-  f.area = g('area').value; f.es_calculada = g('calc').checked; f.activa = g('activa').checked;
-  f.comps = new Set([...tr.querySelectorAll('[data-comp]:checked')].map(x => +x.dataset.comp));
+  f.area = g('area').value; f.es_calculada = g('calc').checked; f.activa = g('activa').checked; f._open = d.open;
+  f.comps = new Set([...d.querySelectorAll('[data-comp]:checked')].map(x => +x.dataset.comp));
  });
- const celdaComp = f => !f.es_calculada ? '<span class="mut">—</span>'
-  : `<details class="cat-comp"><summary>${f.comps.size} componente(s)</summary><div class="lista">${filas.filter(o => o.id && o !== f).map(o => `<label class="chk"><input type="checkbox" data-comp="${o.id}" ${f.comps.has(o.id) ? 'checked' : ''}>${esc(o.nombre)}</label>`).join('') || '<span class="mut">Guarda primero las demás asignaturas del grado.</span>'}</div></details>`;
- const fila = (f, n) => `<tr data-n="${n}" class="${f._nueva ? 'nueva' : ''} ${f.activa ? '' : 'inact'}">
-  <td class="mov"><button type="button" class="btn sec" data-mv="-1" aria-label="Subir">↑</button><button type="button" class="btn sec" data-mv="1" aria-label="Bajar">↓</button></td>
-  <td><input type="number" data-k="orden" min="1" max="32000" value="${esc(f.orden)}"></td>
-  <td><input type="text" data-k="nombre" maxlength="120" value="${esc(f.nombre)}"></td>
-  <td><input type="text" data-k="abreviatura" maxlength="20" value="${esc(f.abreviatura)}"></td>
-  <td><select data-k="escala">${Object.entries(ESC).map(([k, v]) => `<option value="${k}" ${f.escala === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
-  <td><input type="text" data-k="area" list="cat-areas" maxlength="80" value="${esc(f.area)}"></td>
-  <td><input type="checkbox" data-k="calc" ${f.es_calculada ? 'checked' : ''} aria-label="Calculada"></td>
-  <td>${celdaComp(f)}</td>
-  <td><input type="checkbox" data-k="activa" ${f.activa ? 'checked' : ''} aria-label="Activa"></td>
-  <td>${f._nueva ? `<button type="button" class="btn sec" data-quitar aria-label="Quitar fila">${ico('papelera')}</button>` : ''}</td></tr>`;
+ const resumen = f => `<span class="num">${esc(f.orden)}</span><span class="nm">${esc(String(f.nombre).trim() || 'Nueva asignatura')}</span>${f._nueva ? '<span class="tag">Nueva</span>' : ''}${f.es_calculada ? '<span class="tag">Calculada</span>' : ''}<span class="tag">${ESC_C[f.escala]}</span>${f.activa ? '' : '<span class="tag mal">Inactiva</span>'}`;
+ const fila = (f, n) => `<details class="acc asg ${f._nueva ? 'nueva' : ''} ${f.activa ? '' : 'inact'}" data-n="${n}" ${f._open || f._nueva ? 'open' : ''}>
+  <summary><span class="sm">${resumen(f)}</span><span class="mov"><button type="button" class="btn sec" data-mv="-1" aria-label="Subir">↑</button><button type="button" class="btn sec" data-mv="1" aria-label="Bajar">↓</button></span></summary>
+  <div class="asg-body">
+   <label>Orden<input type="number" data-k="orden" min="1" max="32000" value="${esc(f.orden)}"></label>
+   <label>Asignatura<input type="text" data-k="nombre" maxlength="120" value="${esc(f.nombre)}"></label>
+   <label>Abreviatura<input type="text" data-k="abreviatura" maxlength="20" value="${esc(f.abreviatura)}"></label>
+   <label>Escala<select data-k="escala">${Object.entries(ESC).map(([k, v]) => `<option value="${k}" ${f.escala === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+   <label>Área<input type="text" data-k="area" list="cat-areas" maxlength="80" value="${esc(f.area)}"></label>
+   <label class="chk"><input type="checkbox" data-k="calc" ${f.es_calculada ? 'checked' : ''}> Calculada (promedio de otras asignaturas)</label>
+   <label class="chk"><input type="checkbox" data-k="activa" ${f.activa ? 'checked' : ''}> Activa</label>
+   ${f.es_calculada ? `<div class="asg-comp"><b>Componentes</b><div class="chks">${filas.filter(o => o.id && o !== f).map(o => `<label class="chk"><input type="checkbox" data-comp="${o.id}" ${f.comps.has(o.id) ? 'checked' : ''}>${esc(o.nombre)}</label>`).join('') || '<span class="mut">Guarda primero las demás asignaturas del grado.</span>'}</div></div>` : ''}
+   ${f._nueva ? `<div><button type="button" class="btn sec" data-quitar>${ico('papelera')}Quitar esta fila</button></div>` : ''}
+  </div></details>`;
 
  const pintar = () => {
   const areas = [...new Set(todas.map(a => a.area).filter(Boolean))].sort();
+  const otros = grados.filter(g => g.id !== gid), nOrig = todas.filter(a => a.grado_id === gid).length;
   M.innerHTML = `<div class="panel" id="cat"><h2>${ico('catalogo')} Asignaturas por grado</h2>
-   <p class="mut">Elige un grado, cambia lo que necesites y pulsa <b>Guardar cambios</b>. Para quitar una asignatura sin perder sus notas, desmarca <b>Activa</b>. Las filas calculadas (Promedio, Average…) toman su nota de los componentes que marques. Para cargar muchas a la vez desde Excel, usa el módulo <b>Importar datos</b>.</p>
+   <p class="mut">Elige un grado y toca el nombre de una asignatura para editarla. Para quitar una asignatura sin perder sus notas, desmarca <b>Activa</b>. Las calculadas (Promedio, Average…) toman su nota de los componentes que marques. Para cargar muchas a la vez desde Excel, usa el módulo <b>Importar datos</b>.</p>
    <div class="barra"><label>Grado <select id="cg">${grados.map(g => `<option value="${g.id}" ${g.id === gid ? 'selected' : ''}>${esc(g.nombre)}</option>`).join('')}</select></label>
-    <button class="btn sec" id="cad" ${gid ? '' : 'disabled'}>${ico('mas')}Agregar asignatura</button></div>
+    <button class="btn sec" id="cad" ${gid ? '' : 'disabled'}>${ico('mas')}Agregar asignatura</button>
+    <button class="btn sec" id="cex">Expandir todo</button><button class="btn sec" id="cco">Contraer todo</button></div>
    <datalist id="cat-areas">${areas.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
-   <div class="scroll"><table class="cat-tab"><thead><tr><th></th><th>Orden</th><th>Asignatura</th><th>Abrev.</th><th>Escala</th><th>Área</th><th>Calculada</th><th>Componentes</th><th>Activa</th><th></th></tr></thead>
-   <tbody>${filas.map(fila).join('') || '<tr><td colspan="10" class="mut">Este grado todavía no tiene asignaturas.</td></tr>'}</tbody></table></div>
+   <div id="clis">${filas.map(fila).join('') || '<p class="mut">Este grado todavía no tiene asignaturas.</p>'}</div>
    <div id="cerr"></div>
-   <div class="barra"><button class="btn pie" id="csave" disabled>${ico('guardar')}Guardar cambios</button><span id="cest" class="mut">Sin cambios</span></div></div>`;
+   <div class="barra"><button class="btn pie" id="csave" disabled>${ico('guardar')}Guardar cambios</button><span id="cest" class="mut">Sin cambios</span></div>
+   <details class="acc copia" id="ccd" ${abrirCopia ? 'open' : ''}><summary><span class="acc-main"><b>Copiar estas asignaturas a otros grados</b><small class="mut">Útil cuando varios grados cambian igual</small></span></summary>
+    <div class="acc-body">${!otros.length || !nOrig ? '<p class="mut">No hay asignaturas guardadas que copiar.</p>' : `<p>Se copiarán las <b>${nOrig}</b> asignaturas guardadas de <b>${esc((grados.find(g => g.id === gid) || {}).nombre)}</b>, con su orden, escala, área, estado y componentes. Solo se agregan las que no existan en el grado destino (se compara por nombre); las que ya existen no se tocan.</p>
+     <div class="chks">${otros.map(g => `<label class="chk"><input type="checkbox" data-dest="${g.id}"> ${esc(g.nombre)} <span class="mut">(${todas.filter(a => a.grado_id === g.id).length} asignaturas)</span></label>`).join('')}</div>
+     <div class="barra"><button class="btn" id="ccgo">Copiar a los grados marcados</button></div><div id="ccres"></div>`}</div></details></div>`;
   C = M.querySelector('#cat');
   const estado = () => {
    leer(); const n = filas.filter(sucia).length;
    C.querySelector('#csave').disabled = !n; C.querySelector('#cest').textContent = n ? n + ' fila(s) con cambios sin guardar' : 'Sin cambios';
-   C.querySelectorAll('tr[data-n]').forEach(tr => { const f = filas[+tr.dataset.n], s = tr.querySelector('summary'); if (s) s.textContent = f.comps.size + ' componente(s)'; tr.classList.toggle('inact', !f.activa); });
+   C.querySelectorAll('details[data-n]').forEach(d => { const f = filas[+d.dataset.n]; d.querySelector('.sm').innerHTML = resumen(f); d.classList.toggle('inact', !f.activa); });
   };
+  C.addEventListener('toggle', ev => { if (ev.target.id === 'ccd') abrirCopia = ev.target.open; }, true);
   C.oninput = estado;
-  C.onchange = ev => { if (ev.target.matches('[data-k="calc"]')){ leer(); pintar(); estado(); return; } if (ev.target.id !== 'cg') estado(); };
+  C.onchange = ev => { if (ev.target.matches('[data-k="calc"]')){ leer(); pintar(); estado(); return; } if (ev.target.id !== 'cg' && !ev.target.matches('[data-dest]')) estado(); };
   C.querySelector('#cg').onchange = ev => {
    leer();
    if (filas.some(sucia) && !confirm('Hay cambios sin guardar en este grado. ¿Descartarlos?')){ ev.target.value = gid; return; }
    gid = +ev.target.value; armar(); pintar();
   };
+  C.querySelector('#cex').onclick = () => C.querySelectorAll('details[data-n]').forEach(d => { d.open = true; });
+  C.querySelector('#cco').onclick = () => C.querySelectorAll('details[data-n]').forEach(d => { d.open = false; });
   C.querySelector('#cad').onclick = () => {
    leer(); const mx = Math.max(0, ...filas.map(f => +f.orden || 0));
-   filas.push({id:null, nombre:'', abreviatura:'', orden:mx + 1, escala:'numerica', area:'', es_calculada:false, activa:true, comps:new Set(), _nueva:true, _i:seq++, _o:''});
-   pintar(); estado(); const t = C.querySelectorAll('tr[data-n]'); t[t.length - 1].querySelector('[data-k="nombre"]').focus();
+   filas.push({id:null, nombre:'', abreviatura:'', orden:mx + 1, escala:'numerica', area:'', es_calculada:false, activa:true, comps:new Set(), _nueva:true, _i:seq++, _o:'', _open:true});
+   pintar(); estado(); const t = C.querySelectorAll('details[data-n]'); t[t.length - 1].querySelector('[data-k="nombre"]').focus();
   };
-  C.querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => { leer(); filas.splice(+b.closest('tr').dataset.n, 1); pintar(); estado(); });
-  C.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
-   leer(); const f = filas[+b.closest('tr').dataset.n], o = filas.slice().sort((p, q) => (+p.orden) - (+q.orden) || p._i - q._i), h = o[o.indexOf(f) + +b.dataset.mv];
+  C.querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => { leer(); filas.splice(+b.closest('details').dataset.n, 1); pintar(); estado(); });
+  C.querySelectorAll('[data-mv]').forEach(b => b.onclick = ev => {
+   ev.preventDefault(); ev.stopPropagation();
+   leer(); const f = filas[+b.closest('details').dataset.n], o = filas.slice().sort((p, q) => (+p.orden) - (+q.orden) || p._i - q._i), h = o[o.indexOf(f) + +b.dataset.mv];
    if (!h) return;
    if (+f.orden === +h.orden) o.forEach((x, k) => { x.orden = k + 1; });
    [f.orden, h.orden] = [h.orden, f.orden];
    filas.sort((p, q) => (+p.orden) - (+q.orden) || p._i - q._i); pintar(); estado();
   });
   C.querySelector('#csave').onclick = guardar;
+  const cg = C.querySelector('#ccgo'); if (cg) cg.onclick = copiar;
  };
+
+ const recargar = async () => { try { await bajar(); } catch (e){ toast(traducir(e), 'mal'); } armar(); pintar(); };
 
  const guardar = async () => {
   leer(); const err = [], vistos = new Set(), E = C.querySelector('#cerr');
   filas.forEach((f, n) => {
-   const nom = String(f.nombre).trim(), lin = `Fila ${n + 1}${nom ? ' (' + nom + ')' : ''}`;
+   const nom = String(f.nombre).trim(), lin = `Fila ${n + 1}${nom ? ' (' + nom + ')' : ''}`, antes = err.length;
    if (!nom) err.push(`${lin}: falta el nombre.`); else if (vistos.has(norm(nom))) err.push(`${lin}: el nombre está repetido en este grado.`);
    vistos.add(norm(nom));
    if (f.orden === '' || !Number.isInteger(+f.orden) || +f.orden < 1 || +f.orden > 32000) err.push(`${lin}: el orden debe ser un número entero.`);
    if (f.es_calculada && !f.comps.size) err.push(`${lin}: una fila calculada necesita al menos un componente.`);
+   if (err.length > antes) C.querySelector(`details[data-n="${n}"]`).open = true;
   });
   E.innerHTML = err.length ? `<div class="aviso">${err.slice(0, 12).map(esc).join('<br>')}<br><b>Corrige esto y vuelve a guardar.</b></div>` : '';
   if (err.length) return;
@@ -1535,16 +1587,43 @@ async function vistaCatalogo(){
     const {data, error} = await sb.from('asignaturas').insert(nuevas.map(col)).select('id,nombre'); if (error) throw error;
     data.forEach(r => { idNuevo[norm(r.nombre)] = r.id; });
    }
-   const todasMod = [...cambiadas, ...nuevas].map(f => ({id:f.id || idNuevo[norm(String(f.nombre).trim())], f}));
-   const viejas = todasMod.filter(x => !x.f._nueva).map(x => x.id);
+   const mod = [...cambiadas, ...nuevas].map(f => ({id:f.id || idNuevo[norm(String(f.nombre).trim())], f}));
+   const viejas = mod.filter(x => !x.f._nueva).map(x => x.id);
    if (viejas.length){ const {error} = await sb.from('asignatura_componentes').delete().in('asignatura_id', viejas); if (error) throw error; }
-   const pares = todasMod.filter(x => x.f.es_calculada).flatMap(x => [...x.f.comps].map(c => ({asignatura_id:x.id, componente_id:c})));
+   const pares = mod.filter(x => x.f.es_calculada).flatMap(x => [...x.f.comps].map(c => ({asignatura_id:x.id, componente_id:c})));
    if (pares.length){ const {error} = await sb.from('asignatura_componentes').insert(pares); if (error) throw error; }
    toast('Asignaturas guardadas.', 'ok');
   } catch (e){ toast(traducir(e), 'mal'); }
-  // Siempre se vuelve a leer de la base, para mostrar lo que realmente quedó guardado
+  await recargar(); // siempre se vuelve a leer de la base, para mostrar lo que realmente quedó guardado
+ };
+
+ const copiar = async () => {
+  leer();
+  if (filas.some(sucia)){ toast('Guarda o descarta primero los cambios de este grado.', 'mal'); return; }
+  const destinos = [...C.querySelectorAll('[data-dest]:checked')].map(x => +x.dataset.dest);
+  if (!destinos.length){ toast('Marca al menos un grado de destino.', 'mal'); return; }
+  const origen = todas.filter(a => a.grado_id === gid), nombreDe = Object.fromEntries(origen.map(a => [a.id, a.nombre]));
+  const nom = id => (grados.find(g => g.id === id) || {}).nombre;
+  if (!confirm(`Se agregarán a ${destinos.map(nom).join(', ')} las asignaturas de ${nom(gid)} que todavía no existan allí. ¿Continuar?`)) return;
+  const btn = C.querySelector('#ccgo'); btn.disabled = true; btn.textContent = 'Copiando…';
+  const res = [];
+  try {
+   for (const t of destinos){
+    const ya = new Set(todas.filter(a => a.grado_id === t).map(a => norm(a.nombre)));
+    const nuevas = origen.filter(a => !ya.has(norm(a.nombre)));
+    if (!nuevas.length){ res.push(`${nom(t)}: ya tenía todas.`); continue; }
+    const {data:ins, error} = await sb.from('asignaturas').insert(nuevas.map(a => ({grado_id:t, nombre:a.nombre, abreviatura:a.abreviatura || null, orden:a.orden, escala:a.escala, area:a.area || null, es_calculada:!!a.es_calculada, activa:a.activa !== false}))).select('id,nombre');
+    if (error) throw error;
+    const idEn = Object.fromEntries(ins.map(r => [norm(r.nombre), r.id]));
+    const pares = nuevas.filter(a => a.es_calculada).flatMap(a => comp.filter(c => c.asignatura_id === a.id).map(c => ({asignatura_id:idEn[norm(a.nombre)], componente_id:idEn[norm(nombreDe[c.componente_id])]})).filter(p => p.asignatura_id && p.componente_id));
+    if (pares.length){ const {error:e2} = await sb.from('asignatura_componentes').insert(pares); if (e2) throw e2; }
+    res.push(`${nom(t)}: ${nuevas.length} agregada(s).`);
+   }
+   toast('Asignaturas copiadas.', 'ok');
+  } catch (e){ toast(traducir(e), 'mal'); res.push('Se detuvo por un error; revisa lo ya copiado.'); }
   try { await bajar(); } catch (e){ toast(traducir(e), 'mal'); }
-  armar(); pintar();
+  armar(); abrirCopia = true; pintar();
+  C.querySelector('#ccres').innerHTML = `<p class="aviso">${res.map(esc).join('<br>')}<br>Si quedaron en otro orden, ajústalo con las flechas en cada grado.</p>`;
  };
  armar(); pintar();
 }
