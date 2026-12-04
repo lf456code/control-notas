@@ -287,6 +287,11 @@ header.top{padding-top:.55rem;padding-bottom:.55rem}
 .exp-box{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;margin:.6rem 0;background:#fff}
 .exp-box b{display:block;font-size:.85rem;margin-bottom:.35rem;color:var(--deep)}
 .exp-box textarea{width:100%;box-sizing:border-box;font:inherit;resize:vertical}
+.cat-tab input[type=text],.cat-tab input[type=number],.cat-tab select{box-sizing:border-box;font:inherit;padding:.3rem .45rem;border:1px solid var(--line);border-radius:6px;width:100%;min-width:7rem}
+.cat-tab input[type=number]{width:4.5rem;min-width:0}.cat-tab td{padding:.3rem .35rem;vertical-align:middle}
+.cat-tab tr.inact td{opacity:.55}.cat-tab tr.nueva td{background:var(--mint)}
+.cat-tab .mov{white-space:nowrap}.cat-tab .mov .btn{padding:.1rem .5rem;min-height:2rem}
+.cat-comp summary{cursor:pointer;white-space:nowrap}.cat-comp .lista{display:grid;gap:.2rem;padding:.4rem 0;min-width:12rem}
 .hoja>summary{display:flex;align-items:center;gap:.5rem;cursor:pointer;font-weight:700;font-size:1.05rem;color:var(--deep);list-style:none}
 .hoja>summary::-webkit-details-marker{display:none}
 .hoja>summary::after{content:'▾';margin-left:auto;transition:transform .15s}
@@ -1199,6 +1204,7 @@ function vistaImportar(){
  M.innerHTML = `<div class="panel"><h2>Importar alumnos</h2>
  <p class="mut">Sube un archivo de Excel (.xlsx) o CSV con las columnas <b>Clave, Nombres, Apellidos, Grado, Sección</b>. Los alumnos se inscriben en el año ${esc(anio.nombre)}. Si la clave ya existe se actualiza el nombre; si el alumno ya está inscrito este año, no se mueve de sección. Los grupos que no existan se crean solos.</p>
  <div class="barra"><button class="btn sec" id="pl">Descargar plantilla</button><input type="file" id="ar" accept=".xlsx,.xls,.csv"></div><div id="prev"></div></div>`;
+ M.insertAdjacentHTML('beforeend', '<div id="cat-masivo"></div>'); cargaMasivaCatalogo($('#cat-masivo'));
  const sinLector = () => typeof XLSX === 'undefined' && (toast('No se pudo cargar el lector de Excel. Revisa tu internet y recarga la página.', 'mal'), true);
  $('#pl').onclick = () => {
  if (sinLector()) return;
@@ -1421,13 +1427,134 @@ function boletasUI(grupos, enc){
 const SN = v => /^(s|si|sí|1|true|x)$/i.test(String(v ?? '').trim());
 const leerXlsx = async f => XLSX.utils.sheet_to_json((wb => wb.Sheets[wb.SheetNames[0]])(XLSX.read(await f.arrayBuffer())), {defval:''}).map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [norm(k), typeof v === 'string' ? v.trim() : v])));
 const bajarXlsx = (filas, hoja, nombre) => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filas), hoja); XLSX.writeFile(wb, nombre); };
-function vistaCatalogo(){
+/* ---------- Asignaturas por grado: edición en pantalla (la carga masiva por Excel está en Importar datos) ---------- */
+async function vistaCatalogo(){
  const M = $('#main');
+ M.innerHTML = '<p class="mut">Cargando asignaturas…</p>';
+ const cargar = () => Promise.all([sb.from('grados').select('id,nombre,orden').order('orden'), sb.from('asignaturas').select('*').order('orden'), sb.from('asignatura_componentes').select('asignatura_id,componente_id')]);
+ const bajar = async () => {
+  const rs = await cargar(), fallo = rs.find(r => r.error);
+  if (fallo) throw fallo.error;
+  [grados, todas, comp] = rs.map(r => r.data);
+ };
+ let grados = [], todas = [], comp = [], gid = null, filas = [], seq = 0, C = null;
+ try { await bajar(); } catch (e){ M.innerHTML = `<div class="panel"><p class="err">${esc(traducir(e))}</p></div>`; return; }
+ gid = grados.length ? grados[0].id : null;
+ const ESC = {numerica:'Numérica (0 a 100)', literal:'Literal (A a D)', mixta:'Mixta'};
+ const firma = f => JSON.stringify([+f.orden, String(f.nombre).trim(), String(f.abreviatura || '').trim(), f.escala, String(f.area || '').trim(), !!f.es_calculada, !!f.activa, f.es_calculada ? [...f.comps].sort((a, b) => a - b) : []]);
+ const sucia = f => f._nueva || firma(f) !== f._o;
+ const armar = () => {
+  filas = todas.filter(a => a.grado_id === gid).sort((a, b) => a.orden - b.orden || a.id - b.id).map(a => {
+   const f = {id:a.id, nombre:a.nombre, abreviatura:a.abreviatura || '', orden:a.orden, escala:a.escala, area:a.area || '', es_calculada:!!a.es_calculada, activa:a.activa !== false,
+    comps:new Set(comp.filter(c => c.asignatura_id === a.id).map(c => c.componente_id)), _i:seq++};
+   f._o = firma(f); return f;
+  });
+ };
+ const leer = () => C.querySelectorAll('tr[data-n]').forEach(tr => {
+  const f = filas[+tr.dataset.n], g = k => tr.querySelector(`[data-k="${k}"]`);
+  f.orden = g('orden').value; f.nombre = g('nombre').value; f.abreviatura = g('abreviatura').value; f.escala = g('escala').value;
+  f.area = g('area').value; f.es_calculada = g('calc').checked; f.activa = g('activa').checked;
+  f.comps = new Set([...tr.querySelectorAll('[data-comp]:checked')].map(x => +x.dataset.comp));
+ });
+ const celdaComp = f => !f.es_calculada ? '<span class="mut">—</span>'
+  : `<details class="cat-comp"><summary>${f.comps.size} componente(s)</summary><div class="lista">${filas.filter(o => o.id && o !== f).map(o => `<label class="chk"><input type="checkbox" data-comp="${o.id}" ${f.comps.has(o.id) ? 'checked' : ''}>${esc(o.nombre)}</label>`).join('') || '<span class="mut">Guarda primero las demás asignaturas del grado.</span>'}</div></details>`;
+ const fila = (f, n) => `<tr data-n="${n}" class="${f._nueva ? 'nueva' : ''} ${f.activa ? '' : 'inact'}">
+  <td class="mov"><button type="button" class="btn sec" data-mv="-1" aria-label="Subir">↑</button><button type="button" class="btn sec" data-mv="1" aria-label="Bajar">↓</button></td>
+  <td><input type="number" data-k="orden" min="1" max="32000" value="${esc(f.orden)}"></td>
+  <td><input type="text" data-k="nombre" maxlength="120" value="${esc(f.nombre)}"></td>
+  <td><input type="text" data-k="abreviatura" maxlength="20" value="${esc(f.abreviatura)}"></td>
+  <td><select data-k="escala">${Object.entries(ESC).map(([k, v]) => `<option value="${k}" ${f.escala === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+  <td><input type="text" data-k="area" list="cat-areas" maxlength="80" value="${esc(f.area)}"></td>
+  <td><input type="checkbox" data-k="calc" ${f.es_calculada ? 'checked' : ''} aria-label="Calculada"></td>
+  <td>${celdaComp(f)}</td>
+  <td><input type="checkbox" data-k="activa" ${f.activa ? 'checked' : ''} aria-label="Activa"></td>
+  <td>${f._nueva ? `<button type="button" class="btn sec" data-quitar aria-label="Quitar fila">${ico('papelera')}</button>` : ''}</td></tr>`;
+
+ const pintar = () => {
+  const areas = [...new Set(todas.map(a => a.area).filter(Boolean))].sort();
+  M.innerHTML = `<div class="panel" id="cat"><h2>${ico('catalogo')} Asignaturas por grado</h2>
+   <p class="mut">Elige un grado, cambia lo que necesites y pulsa <b>Guardar cambios</b>. Para quitar una asignatura sin perder sus notas, desmarca <b>Activa</b>. Las filas calculadas (Promedio, Average…) toman su nota de los componentes que marques. Para cargar muchas a la vez desde Excel, usa el módulo <b>Importar datos</b>.</p>
+   <div class="barra"><label>Grado <select id="cg">${grados.map(g => `<option value="${g.id}" ${g.id === gid ? 'selected' : ''}>${esc(g.nombre)}</option>`).join('')}</select></label>
+    <button class="btn sec" id="cad" ${gid ? '' : 'disabled'}>${ico('mas')}Agregar asignatura</button></div>
+   <datalist id="cat-areas">${areas.map(a => `<option value="${esc(a)}">`).join('')}</datalist>
+   <div class="scroll"><table class="cat-tab"><thead><tr><th></th><th>Orden</th><th>Asignatura</th><th>Abrev.</th><th>Escala</th><th>Área</th><th>Calculada</th><th>Componentes</th><th>Activa</th><th></th></tr></thead>
+   <tbody>${filas.map(fila).join('') || '<tr><td colspan="10" class="mut">Este grado todavía no tiene asignaturas.</td></tr>'}</tbody></table></div>
+   <div id="cerr"></div>
+   <div class="barra"><button class="btn pie" id="csave" disabled>${ico('guardar')}Guardar cambios</button><span id="cest" class="mut">Sin cambios</span></div></div>`;
+  C = M.querySelector('#cat');
+  const estado = () => {
+   leer(); const n = filas.filter(sucia).length;
+   C.querySelector('#csave').disabled = !n; C.querySelector('#cest').textContent = n ? n + ' fila(s) con cambios sin guardar' : 'Sin cambios';
+   C.querySelectorAll('tr[data-n]').forEach(tr => { const f = filas[+tr.dataset.n], s = tr.querySelector('summary'); if (s) s.textContent = f.comps.size + ' componente(s)'; tr.classList.toggle('inact', !f.activa); });
+  };
+  C.oninput = estado;
+  C.onchange = ev => { if (ev.target.matches('[data-k="calc"]')){ leer(); pintar(); estado(); return; } if (ev.target.id !== 'cg') estado(); };
+  C.querySelector('#cg').onchange = ev => {
+   leer();
+   if (filas.some(sucia) && !confirm('Hay cambios sin guardar en este grado. ¿Descartarlos?')){ ev.target.value = gid; return; }
+   gid = +ev.target.value; armar(); pintar();
+  };
+  C.querySelector('#cad').onclick = () => {
+   leer(); const mx = Math.max(0, ...filas.map(f => +f.orden || 0));
+   filas.push({id:null, nombre:'', abreviatura:'', orden:mx + 1, escala:'numerica', area:'', es_calculada:false, activa:true, comps:new Set(), _nueva:true, _i:seq++, _o:''});
+   pintar(); estado(); const t = C.querySelectorAll('tr[data-n]'); t[t.length - 1].querySelector('[data-k="nombre"]').focus();
+  };
+  C.querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => { leer(); filas.splice(+b.closest('tr').dataset.n, 1); pintar(); estado(); });
+  C.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
+   leer(); const f = filas[+b.closest('tr').dataset.n], o = filas.slice().sort((p, q) => (+p.orden) - (+q.orden) || p._i - q._i), h = o[o.indexOf(f) + +b.dataset.mv];
+   if (!h) return;
+   if (+f.orden === +h.orden) o.forEach((x, k) => { x.orden = k + 1; });
+   [f.orden, h.orden] = [h.orden, f.orden];
+   filas.sort((p, q) => (+p.orden) - (+q.orden) || p._i - q._i); pintar(); estado();
+  });
+  C.querySelector('#csave').onclick = guardar;
+ };
+
+ const guardar = async () => {
+  leer(); const err = [], vistos = new Set(), E = C.querySelector('#cerr');
+  filas.forEach((f, n) => {
+   const nom = String(f.nombre).trim(), lin = `Fila ${n + 1}${nom ? ' (' + nom + ')' : ''}`;
+   if (!nom) err.push(`${lin}: falta el nombre.`); else if (vistos.has(norm(nom))) err.push(`${lin}: el nombre está repetido en este grado.`);
+   vistos.add(norm(nom));
+   if (f.orden === '' || !Number.isInteger(+f.orden) || +f.orden < 1 || +f.orden > 32000) err.push(`${lin}: el orden debe ser un número entero.`);
+   if (f.es_calculada && !f.comps.size) err.push(`${lin}: una fila calculada necesita al menos un componente.`);
+  });
+  E.innerHTML = err.length ? `<div class="aviso">${err.slice(0, 12).map(esc).join('<br>')}<br><b>Corrige esto y vuelve a guardar.</b></div>` : '';
+  if (err.length) return;
+  const cambiadas = filas.filter(f => !f._nueva && sucia(f)), nuevas = filas.filter(f => f._nueva);
+  if (!cambiadas.length && !nuevas.length) return;
+  const orig = Object.fromEntries(todas.map(a => [a.id, a])), cEsc = cambiadas.filter(f => orig[f.id].escala !== f.escala);
+  if (cEsc.length && !confirm(`Cambiaste la escala de: ${cEsc.map(f => f.nombre.trim()).join(', ')}. Si ya tienen notas, algunas podrían no corresponder a la nueva escala. ¿Continuar?`)) return;
+  const b = C.querySelector('#csave'); b.disabled = true; b.textContent = 'Guardando…';
+  try {
+   const col = f => ({grado_id:gid, nombre:String(f.nombre).trim(), abreviatura:String(f.abreviatura).trim() || null, orden:+f.orden, escala:f.escala, area:String(f.area).trim() || null, es_calculada:!!f.es_calculada, activa:!!f.activa});
+   const rs = await Promise.all(cambiadas.map(f => sb.from('asignaturas').update(col(f)).eq('id', f.id)));
+   const e1 = rs.find(r => r.error); if (e1) throw e1.error;
+   const idNuevo = {};
+   if (nuevas.length){
+    const {data, error} = await sb.from('asignaturas').insert(nuevas.map(col)).select('id,nombre'); if (error) throw error;
+    data.forEach(r => { idNuevo[norm(r.nombre)] = r.id; });
+   }
+   const todasMod = [...cambiadas, ...nuevas].map(f => ({id:f.id || idNuevo[norm(String(f.nombre).trim())], f}));
+   const viejas = todasMod.filter(x => !x.f._nueva).map(x => x.id);
+   if (viejas.length){ const {error} = await sb.from('asignatura_componentes').delete().in('asignatura_id', viejas); if (error) throw error; }
+   const pares = todasMod.filter(x => x.f.es_calculada).flatMap(x => [...x.f.comps].map(c => ({asignatura_id:x.id, componente_id:c})));
+   if (pares.length){ const {error} = await sb.from('asignatura_componentes').insert(pares); if (error) throw error; }
+   toast('Asignaturas guardadas.', 'ok');
+  } catch (e){ toast(traducir(e), 'mal'); }
+  // Siempre se vuelve a leer de la base, para mostrar lo que realmente quedó guardado
+  try { await bajar(); } catch (e){ toast(traducir(e), 'mal'); }
+  armar(); pintar();
+ };
+ armar(); pintar();
+}
+
+function cargaMasivaCatalogo(M){
  if (typeof XLSX === 'undefined'){ M.innerHTML = '<div class="panel"><p class="err">No se pudo cargar el lector de Excel. Revisa tu internet y recarga.</p></div>'; return; }
- M.innerHTML = `<div class="panel"><h2>Asignaturas por grado</h2>
- <p class="mut">Descarga el Excel actual, cambia lo que necesites y súbelo. Puedes cambiar nombre, abreviatura, orden, escala, área, los componentes de las filas calculadas (separados por punto y coma) y poner <b>Activa = No</b> para quitar una asignatura sin perder sus notas. Las filas con ID se actualizan; las que no lo tienen se crean. No borres la columna ID.</p>
+ M.innerHTML = `<div class="panel"><h2>Importar asignaturas por grado (Excel)</h2>
+ <p class="mut">Para cambiar una sola asignatura es más cómodo el módulo <b>Asignaturas</b>. Aquí se cargan muchas a la vez: descarga el Excel actual, cambia lo que necesites y súbelo. Puedes cambiar nombre, abreviatura, orden, escala, área, los componentes de las filas calculadas (separados por punto y coma) y poner <b>Activa = No</b> para quitar una asignatura sin perder sus notas. Las filas con ID se actualizan; las que no lo tienen se crean. No borres la columna ID.</p>
  <div class="barra"><button class="btn sec" id="adl">Descargar Excel actual</button><input type="file" id="aup" accept=".xlsx,.xls,.csv"></div><div id="aprev"></div></div>
- <div class="panel"><h2>Observaciones y comentarios</h2>
+ <div class="panel"><h2>Importar observaciones y comentarios (Excel)</h2>
  <p class="mut">Columnas: <b>Nivel</b> (Primaria y Secundaria o Preprimaria), <b>Idioma</b> (es o en), <b>Número</b>, <b>Texto</b>, <b>Activo</b>. Si el número ya existe en ese nivel e idioma, se actualiza el texto; si no, se agrega.</p>
  <div class="barra"><button class="btn sec" id="odl">Descargar Excel actual</button><input type="file" id="oup" accept=".xlsx,.xls,.csv"></div><div id="oprev"></div></div>`;
  $('#adl').onclick = async () => {
@@ -1595,7 +1722,7 @@ async function vistaComentarios(){
  const lista = idioma => cat.filter(c => c.idioma === idioma && (c.activo || false) && ((norm(c.nivel) === 'preprimaria') === x.nido));
  const ops = idioma => lista(idioma).map(c => `<option value="${c.id}" data-n="${c.numero}">${c.numero}. ${esc(c.texto.length > 95 ? c.texto.slice(0, 95) + '…' : c.texto)}</option>`).join('');
  const opEn = ops('en'), opEs = ops('es');
- if (!opEn && !opEs){ T.innerHTML = '<div class="panel"><p>No hay observaciones cargadas para este nivel. El administrador puede subirlas en el módulo Asignaturas.</p></div>'; return; }
+ if (!opEn && !opEs){ T.innerHTML = '<div class="panel"><p>No hay observaciones cargadas para este nivel. El administrador puede subirlas en el módulo Importar datos.</p></div>'; return; }
  const sel = (cls, id, opts, v) => `<select class="${cls}" data-i="${id}"><option value="">—</option>${opts.replace(`value="${v}"`, `value="${v}" selected`)}</select>`;
  T.innerHTML = `<div class="panel"><div class="barra"><button class="btn sec" id="cll">Completar vacíos con el mismo comentario…</button><button class="btn" id="cgd">Guardar</button></div>
  <div id="cmasa" class="barra" hidden><select id="mEn"><option value="">Comments (inglés)</option>${opEn}</select><select id="mEs"><option value="">Observación (español)</option>${opEs}</select><button class="btn sec" id="mok">Aplicar a los vacíos</button></div>
@@ -1641,6 +1768,13 @@ async function vistaComentarios(){
 const EXP_EN = {marzo:'March', mayo:'May', julio:'July', octubre:'October', recuperacion:'Remedial'};
 /* ---------- Hoja de la sección: control por unidad e idioma (requiere 17_hojas_seccion.sql) ---------- */
 Object.assign(ICO, {
+ check:'<path d="M5 12l4 4 10-10"/>',
+ candado:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+ abierto:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 017.5-2"/>',
+ editar:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+ papelera:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+ guardar:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
+ mas:'<path d="M12 5v14M5 12h14"/>',
  alerta:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
  grafica:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  reabrir:'<path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5"/>'
