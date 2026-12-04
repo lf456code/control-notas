@@ -287,6 +287,11 @@ header.top{padding-top:.55rem;padding-bottom:.55rem}
 .exp-box{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;margin:.6rem 0;background:#fff}
 .exp-box b{display:block;font-size:.85rem;margin-bottom:.35rem;color:var(--deep)}
 .exp-box textarea{width:100%;box-sizing:border-box;font:inherit;resize:vertical}
+.hoja>summary{display:flex;align-items:center;gap:.5rem;cursor:pointer;font-weight:700;font-size:1.05rem;color:var(--deep);list-style:none}
+.hoja>summary::-webkit-details-marker{display:none}
+.hoja>summary::after{content:'▾';margin-left:auto;transition:transform .15s}
+.hoja[open]>summary{margin-bottom:.6rem}.hoja[open]>summary::after{transform:rotate(180deg)}
+.hoja-res{font-weight:400;font-size:.85rem}
 .hoja .exp-box b{display:flex;align-items:center;gap:.4rem}
 .hoja input[type=text],.hoja input[type=date]{box-sizing:border-box;font:inherit;padding:.45rem .6rem;border:1px solid var(--line);border-radius:8px}
 .hoja .exp-box input[type=text]{width:100%}
@@ -1697,16 +1702,18 @@ async function hojaSeccion(x, H){
   return i === 'es' ? es : es.map(e => EXP_EN[norm(e)] || e);
  };
  const estado = r => !r || !r.autorizado_por ? 'borrador' : (r.visto_bueno_por ? 'cerrada' : 'autorizada');
- let idi = puedeEsc('en') && !puedeEsc('es') ? 'en' : 'es', un = 1;
+ let idi = puedeEsc('en') && !puedeEsc('es') ? 'en' : 'es', un = 1, abierta = false;
 
  const pintar = () => {
   const et = etiquetas(idi);
-  H.innerHTML = `<div class="panel hoja"><h2>${ico('expedientes')} Hoja de la sección <span class="mut">· ${esc(x.nom)}</span></h2>
+  const cuenta = (i, e) => [1, 2, 3, 4, 5].filter(u => estado(filas[i + '|' + u]) === e).length, porRevisar = cuenta('es', 'autorizada') + cuenta('en', 'autorizada');
+  H.innerHTML = `<details class="panel hoja" id="hdet" ${abierta ? 'open' : ''}><summary>${ico('expedientes')}<span>Hoja de la sección</span><span class="mut hoja-res">ES ${cuenta('es', 'cerrada')}/5 cerradas · EN ${cuenta('en', 'cerrada')}/5${porRevisar ? ` · ${porRevisar} esperando Vo. Bo.` : ''}</span></summary>
    <p class="mut">Control de cada unidad, en español y en inglés. Coordinación la escribe y la autoriza; dirección da el Vo. Bo. No aparece en la boleta.</p>
    <div class="barra">${['es', 'en'].map(k => `<button class="btn ${k === idi ? '' : 'sec'}" data-i="${k}">${NOMIDI[k]}</button>`).join('')}</div>
    <div class="barra">${et.map((e, k) => { const s = estado(filas[idi + '|' + (k + 1)]); return `<button class="btn ${k + 1 === un ? '' : 'sec'}" data-u="${k + 1}">${s === 'cerrada' ? ico('candado') : s === 'autorizada' ? ico('check') : ''}${esc(e)}</button>`; }).join('')}</div>
    <div id="hf"></div>
-   <details class="hoja-hist"><summary>${ico('bitacora')} Historial de firmas</summary><ul id="hh"><li class="mut">Cargando…</li></ul></details></div>`;
+   <details class="hoja-hist"><summary>${ico('bitacora')} Historial de firmas</summary><ul id="hh"><li class="mut">Cargando…</li></ul></details></details>`;
+  H.querySelector('#hdet').ontoggle = ev => { abierta = ev.target.open; };
   H.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { idi = b.dataset.i; pintar(); });
   H.querySelectorAll('button[data-u]').forEach(b => b.onclick = () => { un = +b.dataset.u; pintar(); });
   formulario(null); historial();
