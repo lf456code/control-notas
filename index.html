@@ -359,6 +359,7 @@ const MODULOS = [
  {id:'boletas',n:'Boletas',r:[...DIR,'docente'],f:()=>vistaBoletas()},
  {id:'listados',n:'Listados',r:[...DIR,'subcoordinador'],f:()=>vistaListados()},
  {id:'comentarios',n:'Comentarios',r:DIR,f:()=>vistaComentarios()},
+ {id:'universidad',n:'Nota universidad',r:DIR,f:()=>vistaUniversidad()},
  {id:'expedientes',n:'Expedientes',r:[...DIR,'subcoordinador'],f:()=>vistaExpedientes()},
  {id:'importar',n:'Importar datos',r:['administrador'],f:()=>vistaImportar()},
  {id:'catalogo',n:'Asignaturas',r:['administrador'],f:()=>vistaCatalogo()},
@@ -384,6 +385,7 @@ const ICO = {
  listados:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
  comentarios:'<path d="M21 12a8 8 0 01-11.6 7.1L3 21l1.9-5.4A8 8 0 1121 12z"/>',
  expedientes:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
+ universidad:'<path d="M22 10L12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
  importar:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
  catalogo:'<path d="M4 4.5A2.5 2.5 0 016.5 2H20v17H6.5A2.5 2.5 0 004 21.5z"/><path d="M4 21.5V4.5"/>',
  grupos:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -902,7 +904,7 @@ async function vistaUsuarios(abrir){
  const {data:pi} = conIdioma ? await sb.from('perfiles').select('idiomas_exp').eq('id', u.id).maybeSingle() : {data:null};
  const idis = (pi && pi.idiomas_exp) || [];
  const act = Object.fromEntries((pm || []).map(x => [x.modulo, x.nivel]));
- const LEC = {actitudinales:1, notas:1, inasistencias:1, unidades:1, solvencia:1, comentarios:1, expedientes:1, asignaciones:1, boletas:0, listados:0, maestros:0};
+ const LEC = {actitudinales:1, notas:1, inasistencias:1, unidades:1, solvencia:1, comentarios:1, universidad:1, expedientes:1, asignaciones:1, boletas:0, listados:0, maestros:0};
  const mods = MODULOS.filter(m => m.id in LEC && m.f && m.r.includes(u.rol));
  H.innerHTML = `<div class="panel"><h3>Módulos de ${esc(u.apellidos)}, ${esc(u.nombres)} (${esc(ROLES[u.rol])})</h3><p class="mut">Solo aparecen los módulos que su rol permite. Aquí puedes dejar uno en solo lectura o quitarlo.</p>
  <div class="scroll"><table><thead><tr><th>Módulo</th><th>Acceso</th></tr></thead><tbody>${mods.map(m => `<tr><td>${esc(m.n)}</td><td><select data-pm="${m.id}"><option value="">${LEC[m.id] ? 'Edición (según su rol)' : 'Con acceso'}</option>${LEC[m.id] ? `<option value="lectura" ${act[m.id] === 'lectura' ? 'selected' : ''}>Solo lectura</option>` : ''}<option value="ninguno" ${act[m.id] === 'ninguno' ? 'selected' : ''}>Sin acceso</option></select></td></tr>`).join('')}</tbody></table></div>
@@ -1758,6 +1760,48 @@ function vistaRespaldo(){
 }
 
 /* ---------- Comentarios ---------- */
+/* ---------- Nota de la universidad (Onceavo): una sola nota al año que se promedia en Average ---------- */
+async function vistaUniversidad(){
+ const M = $('#main');
+ if (!anio){ M.innerHTML = '<div class="panel"><p>No hay un año escolar activo.</p></div>'; return; }
+ M.innerHTML = '<p class="mut">Cargando…</p>';
+ const rs = await Promise.all([sb.from('grados').select('id,nombre,orden'), sb.from('secciones').select('id,nombre'), gruposAnio('id,grado_id,seccion_id')]);
+ const fallo = rs.find(r => r.error);
+ if (fallo){ M.innerHTML = `<p class="err">${esc(traducir(fallo.error))}</p>`; return; }
+ const [g, s, gp] = rs.map(r => r.data), gr = Object.fromEntries(g.map(x => [x.id, x])), se = Object.fromEntries(s.map(x => [x.id, x.nombre]));
+ const grupos = gp.filter(x => gr[x.grado_id] && norm(gr[x.grado_id].nombre) === 'onceavo').map(x => ({id:x.id, nom:gr[x.grado_id].nombre + ' ' + se[x.seccion_id]})).sort((a, b) => a.nom.localeCompare(b.nom));
+ if (!grupos.length){ M.innerHTML = '<div class="panel"><h2>Nota de la universidad (Onceavo)</h2><p>No hay grupos de Onceavo disponibles para tu usuario en este año.</p></div>'; return; }
+ M.innerHTML = `<div class="panel"><h2>Nota de la universidad (Onceavo)</h2>
+ <p class="mut">Una sola nota al año, de 0 a 100, que entrega la universidad a partir de la tercera unidad. Se promedia con el promedio de los tres cursos de inglés y el resultado aparece como Nota Oficial en Average y en Inglés (L-3). En la boleta, la nota de la universidad se ve en la línea Average, columna de la Unidad IV. Si un alumno aún no tiene nota, su Average sigue siendo el promedio de los tres cursos. Se guarda al salir de la casilla; para quitarla, deja la casilla vacía.</p>
+ <div class="sel"><label>Grado y sección<select id="ug"><option value="">Elegir…</option>${grupos.map(x => `<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label></div></div><div id="utab"></div>`;
+ const cargar = async () => {
+  const gid = +$('#ug').value, T = $('#utab'); if (!gid){ T.innerHTML = ''; return; }
+  T.innerHTML = '<p class="mut">Cargando alumnos…</p>';
+  const {data:ins, error} = await sb.from('inscripciones').select('id,alumno_id').eq('grupo_id', gid);
+  if (error){ T.innerHTML = `<p class="err">${esc(traducir(error))}</p>`; return; }
+  if (!ins.length){ T.innerHTML = '<div class="panel"><p>Este grupo todavía no tiene alumnos inscritos.</p></div>'; return; }
+  const [ra, rn] = await Promise.all([sb.from('alumnos').select('id,nombres,apellidos').in('id', ins.map(i => i.alumno_id)), sb.from('nota_universidad').select('inscripcion_id,valor').in('inscripcion_id', ins.map(i => i.id))]);
+  if (ra.error || rn.error){ T.innerHTML = `<p class="err">${esc(traducir(ra.error || rn.error))}</p>`; return; }
+  const ali = Object.fromEntries(ra.data.map(a => [a.id, a])), NU = Object.fromEntries(rn.data.map(x => [x.inscripcion_id, String(+x.valor)]));
+  const filas = ins.map(i => ({i, a:ali[i.alumno_id]})).filter(f => f.a).sort((p, q) => (p.a.apellidos + p.a.nombres).localeCompare(q.a.apellidos + q.a.nombres));
+  T.innerHTML = `<div class="panel"><div class="scroll"><table class="n"><thead><tr><th>No.</th><th>Alumno</th><th>Nota universidad<small>/100</small></th></tr></thead><tbody>
+  ${filas.map((f, n) => { const v = NU[f.i.id] ?? ''; return `<tr><td>${n + 1}</td><td>${esc(f.a.apellidos)}, ${esc(f.a.nombres)}</td><td class="ci"><input class="nota" data-i="${f.i.id}" data-o="${v}" value="${v}" inputmode="decimal" aria-label="Nota universidad, ${esc(f.a.nombres)} ${esc(f.a.apellidos)}"></td></tr>`; }).join('')}</tbody></table></div></div>`;
+  T.querySelectorAll('input.nota').forEach(el => el.onchange = async () => {
+   const raw = el.value.trim().replace(',', '.');
+   if (raw === el.dataset.o) return;
+   if (raw !== '' && (!/^\d{1,3}(\.\d{1,2})?$/.test(raw) || +raw > 100)){ el.classList.add('malo'); return toast('Escribe un número entre 0 y 100.', 'mal'); }
+   const r = raw === ''
+    ? await sb.from('nota_universidad').delete().eq('inscripcion_id', el.dataset.i)
+    : await sb.from('nota_universidad').upsert({inscripcion_id:el.dataset.i, valor:+raw, actualizado_por:perfil.id}, {onConflict:'inscripcion_id'});
+   if (r.error){ el.classList.add('malo'); return toast(traducir(r.error), 'mal'); }
+   el.classList.remove('malo');
+   const nv = raw === '' ? '' : String(+raw); el.value = nv; el.dataset.o = nv; toast('Guardado.', 'ok');
+  });
+ };
+ $('#ug').onchange = cargar;
+ if (grupos.length === 1){ $('#ug').value = String(grupos[0].id); cargar(); }
+}
+
 async function vistaComentarios(){
  const M = $('#main');
  if (!anio){ M.innerHTML = '<div class="panel"><p>No hay un año escolar activo.</p></div>'; return; }
