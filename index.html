@@ -331,6 +331,15 @@ header.top{padding-top:.55rem;padding-bottom:.55rem}
 .hoja-hist ul{list-style:none;padding:0;margin:.6rem 0 0}.hoja-hist li{display:flex;gap:.5rem;align-items:flex-start;padding:.35rem 0;border-bottom:1px solid var(--line)}
 .hoja-nota{display:flex;gap:.5rem;background:var(--mint);border-radius:8px;padding:.5rem .7rem;margin:0 0 .5rem;font-size:.9rem}.hoja-nota p{margin:.1rem 0}
 @media(max-width:640px){.hoja .pend{grid-template-columns:1fr}}
+/* Botón único de estado en Unidades y literal visible en Actitudinales (10-dic) */
+.est{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.75rem;min-width:10.5rem;padding:.4rem 1rem;border:1.5px solid currentColor;border-radius:10px;font:700 .95rem Figtree,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.est .ic{width:1.15rem;height:1.15rem}
+.est.ok{background:#d8f1e4;color:var(--ok)}.est.mal{background:#fbe0dd;color:var(--red)}.est.par{background:#fbeccb;color:#8a5a00}
+.est.off{background:#eef2f1;color:var(--mut);cursor:default}
+.est:hover:not(:disabled){filter:brightness(.96)}
+table select.lit{-webkit-appearance:none;appearance:none;width:4.8rem;min-width:4.8rem;height:2.7rem;padding:0 1.5rem 0 .5rem;text-align:center;text-align-last:center;font:800 1.3rem Figtree,system-ui,sans-serif;color:var(--mut);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23117972' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right .5rem center/.75rem;border:1.5px solid #c4d3d3;border-radius:10px}
+table select.lit.v{color:var(--deep);background-color:var(--mint);border-color:var(--g3)}
+@media(max-width:560px){.est{min-width:9rem;padding:.4rem .7rem;font-size:.9rem}}
 </style>
 </head>
 <body>
@@ -528,7 +537,7 @@ async function entrar(user){
 
 function vistaApp(){
  const mods = MODULOS.filter(m => m.r.includes(perfil.rol) && (perfil.rol === 'administrador' || (perfil.permisos || {})[m.id] !== 'ninguno') && (m.id !== 'boletas' || perfil.rol !== 'docente' || (perfil.boletasEnc || []).length));
- $('#app').innerHTML = `<header class="top"><img class="logo hlogo" src="logo-encabezado.png" alt="" onerror="logoFalla(this)"><div class="tit"><b>${esc(CONFIG.COLEGIO)}</b><small>Control de notas${anio ? ', año ' + esc(anio.nombre) : ''} · versión 2-dic-A</small></div>
+ $('#app').innerHTML = `<header class="top"><img class="logo hlogo" src="logo-encabezado.png" alt="" onerror="logoFalla(this)"><div class="tit"><b>${esc(CONFIG.COLEGIO)}</b><small>Control de notas${anio ? ', año ' + esc(anio.nombre) : ''} · versión 10-dic-A</small></div>
  <div class="user"><span>${esc(perfil.nombres)} ${esc(perfil.apellidos)}</span><em>${ROLES[perfil.rol]}</em><button class="btn sec" id="out" aria-label="Salir" title="Salir">${ico('salir')}</button></div></header>
  <div class="mbar no-print"><button type="button" id="menubtn" aria-label="Abrir menú" aria-expanded="false">${ico('hamb')}Menú</button><span id="modact"></span></div>
  <div class="nav-fondo no-print" id="navfondo"></div>
@@ -558,7 +567,7 @@ let _obs = null;
 function modoLectura(id){
  if (_obs){ _obs.disconnect(); _obs = null; }
  if (perfil.rol === 'administrador' || (perfil.permisos || {})[id] !== 'lectura') return;
- const main = $('#main'), RO = /guardar|agregar|quitar|eliminar|borrar|subir|registrar|marcar|aplicar|abrir|cerrar|importar|restaurar|cargar|crear|añadir|actualizar|habilit/i;
+ const main = $('#main'), RO = /guardar|agregar|quitar|eliminar|borrar|subir|registrar|marcar|aplicar|abrir|cerrar|importar|restaurar|cargar|crear|añadir|actualizar|habilit|abierta|cerrada|parcial/i;
  const aplicar = () => {
  if (!main.querySelector('.rolec')) main.insertAdjacentHTML('afterbegin', '<div class="panel rolec"><b>Solo lectura:</b> puedes consultar este módulo, pero no modificarlo.</div>');
  main.querySelectorAll('input.nota, input.num, input[type=file], textarea, table select, table input, .chks input').forEach(e => e.disabled = true);
@@ -809,15 +818,25 @@ async function vistaUnidades(){
  const U = [1, 2, 3, 4], N = g.data.length, cerr = (gid, k) => est[gid + ':' + k] === false, hab = (gid, k) => !!habil[gid + ':' + k];
  const modo = (p, actual) => `<div class="barra"><button class="btn ${actual === 'unidad' ? '' : 'sec'}" data-modo="${p}:unidad">Por unidad</button><button class="btn ${actual === 'grado' ? '' : 'sec'}" data-modo="${p}:grado">Por grado</button></div>`;
  const alcance = mios ? 'tus grados' : 'todos los grados';
+ const btnEst = (cls, icono, texto, attrs, tip) => `<button type="button" class="est ${cls}" ${attrs} title="${tip}">${ico(icono)}<span>${texto}</span></button>`;
+ const botonUni = k => { const c = g.data.filter(x => cerr(x.id, k)).length;
+ if (c === 0) return btnEst('ok', 'abierto', 'Abierta', `data-k="${k}" data-a="0"`, 'Clic para cerrar la unidad');
+ if (c === N) return btnEst('mal', 'candado', 'Cerrada', `data-k="${k}" data-a="1"`, 'Clic para abrir la unidad');
+ return btnEst('par', 'candado', 'Parcial', `data-k="${k}" data-a="0"`, 'Algunos grados están cerrados. Clic para cerrarla en todos'); };
+ const botonEnv = k => { const cs = g.data.filter(x => cerr(x.id, k)), h = cs.filter(x => hab(x.id, k)).length;
+ if (!cs.length) return `<button type="button" class="est off" disabled title="Primero hay que cerrar la unidad">${ico('abierto')}<span>Unidad abierta</span></button>`;
+ if (h === cs.length) return btnEst('ok', 'check', 'Habilitadas', `data-ek="${k}" data-ea="0"`, 'Clic para deshabilitar las boletas');
+ if (h === 0) return btnEst('mal', 'candado', 'Deshabilitadas', `data-ek="${k}" data-ea="1"`, 'Clic para habilitar las boletas');
+ return btnEst('par', 'check', 'Parcial', `data-ek="${k}" data-ea="1"`, 'Algunos grados ya están habilitados. Clic para habilitar en todos los cerrados'); };
  const pintar = () => {
  const cuerpo1 = _modoUni === 'unidad'
  ? `<div class="scroll"><table><thead><tr><th>Unidad</th><th>Estado en ${alcance}</th><th></th></tr></thead><tbody>
- ${U.map(k => `<tr><td><b>Unidad ${k}</b></td><td>${g.data.filter(x => cerr(x.id, k)).length} de ${N} cerrados</td><td><button class="btn sec" data-k="${k}" data-a="0">Cerrar</button> <button class="btn sec" data-k="${k}" data-a="1">Abrir</button></td></tr>`).join('')}</tbody></table></div>`
+ ${U.map(k => `<tr><td><b>Unidad ${k}</b></td><td>${g.data.filter(x => cerr(x.id, k)).length} de ${N} cerrados</td><td>${botonUni(k)}</td></tr>`).join('')}</tbody></table></div>`
  : `<div class="scroll"><table><thead><tr><th>Grado</th>${U.map(k => `<th>Unidad ${k}</th>`).join('')}</tr></thead><tbody>
  ${g.data.map(x => `<tr><td>${esc(x.nombre)}</td>${U.map(k => { const ab = !cerr(x.id, k); return `<td><button class="tag ${ab ? 'ok' : 'mal'}" style="border:0;cursor:pointer" data-g="${x.id}" data-k="${k}" data-a="${ab ? 0 : 1}" title="Clic para ${ab ? 'cerrar' : 'abrir'}">${ab ? 'Abierta' : 'Cerrada'}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
  const cuerpo2 = _modoEnv === 'unidad'
  ? `<div class="scroll"><table><thead><tr><th>Unidad</th><th>Estado en ${alcance}</th><th></th></tr></thead><tbody>
- ${U.map(k => `<tr><td><b>Unidad ${k}</b></td><td>${g.data.filter(x => hab(x.id, k) && cerr(x.id, k)).length} de ${N} habilitados</td><td><button class="btn sec" data-ek="${k}" data-ea="1">Habilitar</button> <button class="btn sec" data-ek="${k}" data-ea="0">Deshabilitar</button></td></tr>`).join('')}</tbody></table></div>`
+ ${U.map(k => `<tr><td><b>Unidad ${k}</b></td><td>${g.data.filter(x => hab(x.id, k) && cerr(x.id, k)).length} de ${N} habilitados</td><td>${botonEnv(k)}</td></tr>`).join('')}</tbody></table></div>`
  : `<div class="scroll"><table><thead><tr><th>Grado</th>${U.map(k => `<th>Unidad ${k}</th>`).join('')}</tr></thead><tbody>
  ${g.data.map(x => `<tr><td>${esc(x.nombre)}</td>${U.map(k => { if (!cerr(x.id, k)) return '<td><span class="tag" title="Primero hay que cerrar la unidad">Unidad abierta</span></td>'; const h = hab(x.id, k); return `<td><button class="tag ${h ? 'ok' : 'mal'}" style="border:0;cursor:pointer" data-env="${x.id}:${k}" title="Clic para ${h ? 'deshabilitar' : 'habilitar'}">${h ? 'Habilitado' : 'No habilitado'}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
  M.innerHTML = `<div class="panel"><h2>Abrir y cerrar unidades</h2><p class="mut">Con la unidad abierta, los maestros capturan y corrigen notas. Al cerrarla, solo la dirección puede cambiarlas.</p>${modo('u', _modoUni)}${cuerpo1}</div>
@@ -1150,12 +1169,12 @@ async function panelActitudinales(M, gr){
  const F = $('#aform'), i = ins(), u = unidad(); if (!i){ F.innerHTML = ''; return; }
  const a = alum.find(x => x.inscripcion_id === i), areas = [...new Set(hab.map(h => h.area))];
  F.innerHTML = `<div class="panel"><h3>${esc(a.apellidos)}, ${esc(a.nombres)}</h3><div class="scroll"><table><thead><tr><th>Aspecto</th><th>Literal</th></tr></thead><tbody>
- ${areas.map(ar => `<tr><td colspan="2"><b>${esc(ar)}</b></td></tr>` + hab.filter(h => h.area === ar).map(h => { const v = NT[`${i}:${h.id}:${u}`] || ''; return `<tr><td>${esc(h.nombre)}</td><td><select data-h="${h.id}" data-o="${v}"><option value="">—</option>${['A','B','C','D'].map(l => `<option ${v === l ? 'selected' : ''}>${l}</option>`).join('')}</select></td></tr>`; }).join('')).join('')}</tbody></table></div>
+ ${areas.map(ar => `<tr><td colspan="2"><b>${esc(ar)}</b></td></tr>` + hab.filter(h => h.area === ar).map(h => { const v = NT[`${i}:${h.id}:${u}`] || ''; return `<tr><td>${esc(h.nombre)}</td><td><select class="lit ${v ? 'v' : ''}" data-h="${h.id}" data-o="${v}"><option value="">—</option>${['A','B','C','D'].map(l => `<option ${v === l ? 'selected' : ''}>${l}</option>`).join('')}</select></td></tr>`; }).join('')).join('')}</tbody></table></div>
  <button class="btn sec" id="aall">Aplicar A a los vacíos</button></div>`;
  const guardar = async (sel, letra) => {
  const {error} = await sb.rpc('guardar_actitudinal', {p_inscripcion:i, p_asignatura:+sel.dataset.h, p_unidad:u, p_letra:letra});
- if (error){ toast(traducir(error), 'mal'); sel.value = sel.dataset.o; return false; }
- NT[`${i}:${sel.dataset.h}:${u}`] = letra; sel.dataset.o = letra; return true;
+ if (error){ toast(traducir(error), 'mal'); sel.value = sel.dataset.o; sel.classList.toggle('v', !!sel.value); return false; }
+ NT[`${i}:${sel.dataset.h}:${u}`] = letra; sel.dataset.o = letra; sel.classList.toggle('v', !!letra); return true;
  };
  F.querySelectorAll('select[data-h]').forEach(sel => sel.onchange = async () => { if (await guardar(sel, sel.value)) toast('Guardado.', 'ok'); });
  $('#aall').onclick = async () => {
