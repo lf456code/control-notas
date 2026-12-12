@@ -340,6 +340,54 @@ header.top{padding-top:.55rem;padding-bottom:.55rem}
 table select.lit{-webkit-appearance:none;appearance:none;width:4.8rem;min-width:4.8rem;height:2.7rem;padding:0 1.5rem 0 .5rem;text-align:center;text-align-last:center;font:800 1.3rem Figtree,system-ui,sans-serif;color:var(--mut);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23117972' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right .5rem center/.75rem;border:1.5px solid #c4d3d3;border-radius:10px}
 table select.lit.v{color:var(--deep);background-color:var(--mint);border-color:var(--g3)}
 @media(max-width:560px){.est{min-width:9rem;padding:.4rem .7rem;font-size:.9rem}}
+
+/* ---- 12-dic: sábana, campana, globo, impresión en oficio ---- */
+[hidden]{display:none!important}
+.campana{position:relative}
+.campana .globo{position:absolute;top:-.35rem;right:-.35rem;min-width:1.15rem;height:1.15rem;padding:0 .25rem;border-radius:999px;background:#d32f2f;color:#fff;font:700 .7rem/1.15rem Figtree,Arial,sans-serif;text-align:center;box-sizing:border-box}
+.pnotif{position:fixed;top:3.8rem;right:.8rem;width:min(24rem,94vw);max-height:70vh;overflow:auto;background:#fff;color:#16302f;border:1px solid #c5d3d1;border-radius:.6rem;box-shadow:0 8px 28px rgba(0,0,0,.25);z-index:70}
+.pn-cab{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.6rem .8rem;border-bottom:1px solid #dfe8e6;position:sticky;top:0;background:#fff}
+.pn-it{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eef3f2;background:#fff;color:inherit;font:inherit;padding:.65rem .8rem;cursor:pointer}
+.pn-it:hover{background:#f3f8f7}.pn-it.nueva{background:#eaf4f2;border-left:4px solid #135051}
+.pn-it span{display:block;font-size:.88rem;margin-top:.15rem}.pn-it small{display:block;color:#5d7270;margin-top:.2rem}
+#globo{display:none;position:absolute;z-index:80;max-width:18rem;background:#123b3c;color:#fff;padding:.55rem .75rem;border-radius:.5rem;font-size:.82rem;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.3);pointer-events:none}
+#globo b{display:block;margin-bottom:.15rem}#globo span{display:block}
+dialog.dlg{border:0;border-radius:.8rem;padding:1.2rem;width:min(32rem,94vw);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+dialog.dlg::backdrop{background:rgba(0,0,0,.45)}
+.dlgf h3{margin:0 0 .4rem}.dlgf label{display:block;margin:.6rem 0;font-weight:600}
+.dlgf input,.dlgf textarea{display:block;width:100%;margin-top:.25rem;font:inherit;padding:.45rem .6rem;border:1px solid #9fb3b1;border-radius:.4rem;box-sizing:border-box}
+.dgt{border-collapse:collapse}
+.dgt th,.dgt td{border:1px solid #8aa0a0;padding:0}
+.dgt th.vt{height:7.2rem;min-width:2.7rem;vertical-align:bottom;background:#e9f1ef}
+.dgt th.vt span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;padding:.3rem 0;font-size:.78rem;font-weight:600}
+.dgt td.nm{white-space:nowrap;padding:.2rem .5rem;text-align:left;min-width:13rem}
+.dgt td.no{text-align:center;width:2rem;padding:.2rem}
+.dgt td.sc{position:relative;width:2.9rem;min-width:2.9rem;height:2.5rem;background:linear-gradient(to top right,transparent calc(50% - .6px),#b07070 50%,transparent calc(50% + .6px))}
+.dgt .sn{position:absolute;top:.12rem;right:.3rem;font-weight:700;font-size:.9rem}
+.dgt .sk,.dgt input.scor{position:absolute;left:.15rem;bottom:.1rem;width:1.8rem;font-weight:700;font-size:.9rem;text-align:center}
+.dgt input.scor{border:1px solid #c5d3d1;border-radius:4px;background:#fff;padding:0;height:1.25rem;box-sizing:border-box}
+.dgt input.scor:disabled{background:transparent;border-color:transparent}
+.dgt .r{color:#c62828}.dgt .v{color:#1b7a3e}
+#regimp{display:none}
+@page oficio{size:13in 8.5in;margin:.4in}
+.hoja-of{page:oficio;font:10pt Figtree,Arial,sans-serif;color:#111}
+.hoja-of .rh{display:flex;align-items:center;justify-content:space-between;gap:.2in;border-bottom:2px solid #135051;padding-bottom:.08in;margin-bottom:.1in}
+.hoja-of .rh h3{margin:0;font-size:14pt;color:#135051}.hoja-of .rh p{margin:.02in 0;font-size:10pt}
+.hoja-of .rh img{height:.75in;width:auto}
+.hoja-of table{border-collapse:collapse;width:100%;font-size:9pt}
+.hoja-of th,.hoja-of td{border:1px solid #888;padding:.02in .05in;text-align:center}
+.hoja-of td.nm{text-align:left;white-space:nowrap}
+.hoja-of thead th{background:#e6f0ee}
+.hoja-of .leyenda{margin-top:.12in;font-size:8.5pt;columns:2;column-gap:.3in}
+.hoja-of .leyenda p{margin:.02in 0;break-inside:avoid}
+.hoja-of .r{color:#c62828;font-weight:700}.hoja-of .v{color:#1b7a3e;font-weight:700}
+.hoja-of .dgt th.vt{height:1.5in}.hoja-of .dgt td.sc{height:.36in;width:.42in;min-width:.42in;padding:0}
+.hoja-of .dgt th{padding:0}
+@media print{
+ body.pr-oficio #main>*:not(#regimp){display:none!important}
+ body.pr-oficio #regimp{display:block}
+ body.pr-oficio{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -363,6 +411,7 @@ const MODULOS = [
  {id:'notas',n:'Notas',r:[...DIR,'subcoordinador','docente'],f:()=>vistaNotas()},
  {id:'inasistencias',n:'Inasistencias',r:[...DIR,'subcoordinador'],f:()=>vistaInasistencias()},
  {id:'unidades',n:'Unidades',r:DIR,f:()=>vistaUnidades()},
+ {id:'sabana',n:'Sábana de notas',r:[...DIR,'subcoordinador'],f:()=>vistaSabana()},
  {id:'solvencia',n:'Solvencia',r:['administrador','caja'],f:()=>vistaSolvencia()},
  {id:'alumnos',n:'Alumnos',r:[...DIR,'subcoordinador']},
  {id:'boletas',n:'Boletas',r:[...DIR,'subcoordinador'],f:()=>vistaBoletas()},
@@ -384,6 +433,8 @@ const MODULOS = [
 
 const $ = (s,e=document) => e.querySelector(s);
 const ICO = {
+ sabana:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
+ campana:'<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/>',
  notas:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
  inasistencias:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
  unidades:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
@@ -535,13 +586,15 @@ async function entrar(user){
 }
 
 function vistaApp(){
+ const verCampana = [...DIR, 'subcoordinador'].includes(perfil.rol);
  const mods = MODULOS.filter(m => m.r.includes(perfil.rol) && (perfil.rol === 'administrador' || (perfil.permisos || {})[m.id] !== 'ninguno') && (m.id !== 'boletas' || perfil.rol !== 'docente' || (perfil.boletasEnc || []).length));
- $('#app').innerHTML = `<header class="top"><img class="logo hlogo" src="logo-encabezado.png" alt="" onerror="logoFalla(this)"><div class="tit"><b>${esc(CONFIG.COLEGIO)}</b><small>Control de notas${anio ? ', año ' + esc(anio.nombre) : ''} · versión 10-dic-A</small></div>
- <div class="user"><span>${esc(perfil.nombres)} ${esc(perfil.apellidos)}</span><em>${ROLES[perfil.rol]}</em><button class="btn sec" id="out" aria-label="Salir" title="Salir">${ico('salir')}</button></div></header>
+ $('#app').innerHTML = `<header class="top"><img class="logo hlogo" src="logo-encabezado.png" alt="" onerror="logoFalla(this)"><div class="tit"><b>${esc(CONFIG.COLEGIO)}</b><small>Control de notas${anio ? ', año ' + esc(anio.nombre) : ''} · versión 12-dic-C</small></div>
+ <div class="user"><span>${esc(perfil.nombres)} ${esc(perfil.apellidos)}</span><em>${ROLES[perfil.rol]}</em>${verCampana ? '<button class="btn sec campana" id="campana" type="button" aria-label="Notificaciones" title="Notificaciones">' + ico('campana') + '<span class="globo" id="gcamp" hidden>0</span></button>' : ''}<button class="btn sec" id="out" aria-label="Salir" title="Salir">${ico('salir')}</button></div></header>
  <div class="mbar no-print"><button type="button" id="menubtn" aria-label="Abrir menú" aria-expanded="false">${ico('hamb')}Menú</button><span id="modact"></span></div>
  <div class="nav-fondo no-print" id="navfondo"></div>
  <div class="wrap"><nav><div class="nav-cab"><b>Menú</b><button type="button" id="menucerrar" aria-label="Cerrar menú">${ico('equis')}</button></div><button class="nav-toggle" id="navtoggle" type="button" aria-label="Contraer menú" title="Contraer o expandir el menú">${ico('menu')}<span class="et">Contraer menú</span></button>${mods.map(m => `<button data-m="${m.id}" title="${m.n}" ${m.f ? '' : 'disabled'}>${ico(m.id)}<span class="et">${m.n}</span>${m.f ? '' : '<i>pronto</i>'}</button>`).join('')}</nav><main id="main"></main></div>${firmaDNJ()}`;
- $('#out').onclick = async () => { document.body.classList.remove('menu-abierto'); await sb.auth.signOut(); perfil = null; vistaLogin(); };
+ $('#out').onclick = async () => { detenerCampana(); document.body.classList.remove('menu-abierto'); await sb.auth.signOut(); perfil = null; vistaLogin(); };
+ if (verCampana) iniciarCampana();
  const abrirMenu = v => { document.body.classList.toggle('menu-abierto', v); $('#menubtn').setAttribute('aria-expanded', v ? 'true' : 'false'); };
  $('#menubtn').onclick = () => abrirMenu(true);
  $('#navfondo').onclick = $('#menucerrar').onclick = () => abrirMenu(false);
@@ -648,8 +701,9 @@ async function cargarTabla(grupo, asig, unidad){
  T.innerHTML = `<div class="panel">${cerrada ? `<p class="aviso">Esta unidad está cerrada. ${dir ? 'Como dirección todavía puedes corregir.' : 'Ya no se pueden cambiar notas, solo verlas.'}</p>` : ''}
  <h3>${esc(asig.nombre)}</h3><p class="mut">${esc(grupo.nom)}, ${esc(grupo.grado.etiquetas_periodo[unidad - 1])}. ${esc(niv.nombre)}: cortos ${niv.peso_cortos}%, actividades ${niv.peso_actividades}%, examen ${niv.peso_examen} pts, PMA hasta ${niv.pma_max}.</p>
  ${bloqueada ? '' : `<div class="barra">${niv.peso_cortos > 0 ? '<button class="btn sec" data-t="corto">+ Corto</button>' : ''}<button class="btn sec" data-t="actividad">+ Actividad</button>${evs.some(e => e.tipo === 'examen') ? '' : '<button class="btn sec" data-t="examen">+ Examen</button>'}</div>`}
+ <div class="barra"><button type="button" class="btn sec" id="rimp">${ico('imprimir')}Imprimir registro (oficio)</button></div>
  ${evs.length ? '' : '<p class="aviso">Aún no hay columnas. Agrégalas con los botones y escribe las notas; el total se calcula solo.</p>'}
- <div class="scroll"><table class="n"><thead><tr><th>No.</th><th>Alumno</th>${evs.map(e => `<th class="ev" data-e="${e.id}" title="${esc(nombreEv(e))}. ${dir ? 'Clic para cambiar el sobre cuánto o borrar la columna' : 'Clic para cambiar el sobre cuánto'}">${abrEv(e)}<small>/${+e.valor_maximo}</small>${dir && e.tipo !== 'examen' ? `<button type="button" class="deleva" data-del="${e.id}" title="Eliminar esta columna" aria-label="Eliminar ${esc(nombreEv(e))}">${ico('papelera')}</button>` : ''}</th>`).join('')}<th>Zona<small>/40</small></th><th>PMA<small>/${niv.pma_max}</small></th><th>Total<small>/100</small></th></tr></thead><tbody>
+ <div class="scroll"><table class="n"><thead><tr><th>No.</th><th>Alumno</th>${evs.map(e => `<th class="ev" data-e="${e.id}" tabindex="0" aria-label="${esc(nombreEv(e))}">${abrEv(e)}<small>/${+e.valor_maximo}</small>${dir && e.tipo !== 'examen' ? `<button type="button" class="deleva" data-del="${e.id}" title="Eliminar esta columna" aria-label="Eliminar ${esc(nombreEv(e))}">${ico('papelera')}</button>` : ''}</th>`).join('')}<th>Zona<small>/40</small></th><th>PMA<small>/${niv.pma_max}</small></th><th>Total<small>/100</small></th></tr></thead><tbody>
  ${filas.map(({i, a}, n) => `<tr data-i="${i.id}"><td>${n + 1}</td><td>${esc(a.apellidos)}, ${esc(a.nombres)}</td>${evs.map(e => { const v = C[e.id + ':' + i.id] ?? ''; return `<td class="ci"><input class="nota" data-e="${e.id}" data-i="${i.id}" data-o="${v}" value="${v}" inputmode="decimal" aria-label="${esc(nombreEv(e))}, ${esc(a.nombres)} ${esc(a.apellidos)}" ${dis}></td>`; }).join('')}<td class="z">0</td><td class="ci"><input class="nota pma" data-i="${i.id}" data-o="${P[i.id] ?? ''}" value="${P[i.id] ?? ''}" inputmode="decimal" aria-label="PMA, ${esc(a.nombres)} ${esc(a.apellidos)}" ${dis}></td><td class="t">0</td></tr>`).join('')}</tbody></table></div></div>
  <div class="panel"><h3>Estadística</h3><div class="scroll"><table class="est"><thead><tr>${rangos.map(r => `<th>${r}</th>`).join('')}</tr></thead><tbody><tr>${rangos.map((r, k) => `<td id="e${k}">0</td>`).join('')}</tr></tbody></table></div></div>`;
 
@@ -691,11 +745,9 @@ async function cargarTabla(grupo, asig, unidad){
  });
  T.querySelectorAll('button[data-t]').forEach(b => b.onclick = async () => {
  const tipo = b.dataset.t, numero = tipo === 'examen' ? 1 : Math.max(0, ...evs.filter(e => e.tipo === tipo).map(e => e.numero)) + 1;
- const r = prompt(`${NOM[tipo]}${tipo === 'examen' ? '' : ' ' + numero}: ¿sobre cuánto se califica?`, tipo === 'examen' ? niv.peso_examen : 100);
- if (r === null) return;
- const max = parseFloat(r.replace(',', '.'));
- if (!(max > 0 && max <= 9999)) return toast('Escribe un número mayor que 0.', 'mal');
- const {error} = await sb.from('evaluaciones').insert({grupo_id:grupo.id, asignatura_id:asig.id, unidad, tipo, numero, valor_maximo:max});
+ const x = await dlgEval({titulo:`${NOM[tipo]}${tipo === 'examen' ? '' : ' ' + numero}`, max:tipo === 'examen' ? niv.peso_examen : 100, obligatoria:tipo !== 'examen'});
+ if (!x || x === 'BORRAR') return;
+ const {error} = await sb.from('evaluaciones').insert({grupo_id:grupo.id, asignatura_id:asig.id, unidad, tipo, numero, valor_maximo:x.max, descripcion:x.desc, fecha_asignada:x.fa, fecha_entrega:x.fe});
  error ? toast(traducir(error), 'mal') : cargarTabla(grupo, asig, unidad);
  });
  T.querySelectorAll('button.deleva').forEach(b => b.onclick = async ev => {
@@ -706,24 +758,36 @@ async function cargarTabla(grupo, asig, unidad){
  if (res.error || !res.data.length) return toast(res.error ? traducir(res.error) : 'No tienes permiso para este cambio.', 'mal');
  toast('Columna eliminada.', 'ok'); cargarTabla(grupo, asig, unidad);
  });
- T.querySelectorAll('th.ev').forEach(th => th.onclick = async () => {
+ const infoEv = e => `<b>${esc(nombreEv(e))} · sobre ${+e.valor_maximo}</b><span>${e.descripcion ? esc(e.descripcion) : '<i>Sin descripción todavía</i>'}</span><span>Asignada: ${e.fecha_asignada ? fechaCorta(e.fecha_asignada) : '—'}</span><span>Entrega: ${e.fecha_entrega ? fechaCorta(e.fecha_entrega) : '—'}</span>`;
+ T.querySelectorAll('th.ev').forEach(th => {
+ const e = evs.find(x => x.id === th.dataset.e); if (!e) return;
+ globo(th, infoEv(e));
+ th.onclick = async () => {
  if (bloqueada) return;
- const e = evs.find(x => x.id === th.dataset.e);
- const r = prompt(`${nombreEv(e)}: nuevo "sobre cuánto" (ahora ${+e.valor_maximo}).` + (dir ? '\nPara eliminar la columna con todas sus notas escribe BORRAR.' : '\nSi una columna se puso por error, pide a coordinación o dirección que la elimine.'), +e.valor_maximo);
- if (r === null) return;
+ const x = await dlgEval({titulo:`${nombreEv(e)}: datos de la columna`, max:+e.valor_maximo, desc:e.descripcion, fa:e.fecha_asignada, fe:e.fecha_entrega, obligatoria:e.tipo !== 'examen', borrar:dir});
+ if (!x) return;
  let res;
- if (r.trim().toUpperCase() === 'BORRAR'){
- if (!dir) return toast('Solo coordinación, dirección o el administrador pueden eliminar columnas.', 'mal');
- if (!confirm('¿Eliminar esta columna y todas sus notas?')) return;
+ if (x === 'BORRAR'){
+ if (!confirm('¿Eliminar esta columna y todas sus notas? Esto no se puede deshacer.')) return;
  res = await sb.from('evaluaciones').delete().eq('id', e.id).select('id');
  } else {
- const max = parseFloat(r.replace(',', '.'));
- if (!(max > 0 && max <= 9999)) return toast('Escribe un número mayor que 0.', 'mal');
- res = await sb.from('evaluaciones').update({valor_maximo:max}).eq('id', e.id).select('id');
+ res = await sb.from('evaluaciones').update({valor_maximo:x.max, descripcion:x.desc, fecha_asignada:x.fa, fecha_entrega:x.fe}).eq('id', e.id).select('id');
  }
  if (res.error || !res.data.length) return toast(res.error ? traducir(res.error) : 'No tienes permiso para este cambio.', 'mal');
  cargarTabla(grupo, asig, unidad);
+ };
  });
+ $('#rimp').onclick = () => {
+ const rows = [...T.querySelectorAll('tbody tr[data-i]')], hoy = new Date().toLocaleDateString('es-GT');
+ const col = v => { const x = parseFloat(v); return isNaN(x) ? '' : x < 60 ? ' class="r"' : ' class="v"'; };
+ const cuerpo = filas.map(({i, a}, n) => { const tr = rows.find(r => r.dataset.i === i.id); if (!tr) return '';
+ const t = tr.querySelector('.t').textContent;
+ return `<tr><td>${n + 1}</td><td class="nm">${esc(a.apellidos)}, ${esc(a.nombres)}</td>${evs.map(e => `<td>${esc(tr.querySelector('input[data-e="' + e.id + '"]').value)}</td>`).join('')}<td>${esc(tr.querySelector('.z').textContent)}</td><td>${esc(tr.querySelector('input.pma').value)}</td><td${col(t)}>${esc(t)}</td></tr>`; }).join('');
+ const leyenda = evs.map(e => `<p><b>${abrEv(e)}</b> (sobre ${+e.valor_maximo}): ${e.descripcion ? esc(e.descripcion) : 'Sin descripción'}${e.fecha_asignada ? ' · Asignada: ' + fechaCorta(e.fecha_asignada) : ''}${e.fecha_entrega ? ' · Entrega: ' + fechaCorta(e.fecha_entrega) : ''}</p>`).join('');
+ imprimirOficio(`<div class="hoja-of"><div class="rh"><div><h3>Colegio Bilingüe Campo Real</h3><p><b>Registro de notas</b> · ${esc(asig.nombre)}</p><p>${esc(grupo.nom)} · ${esc(grupo.grado.etiquetas_periodo[unidad - 1])} · Año escolar ${esc(anio.nombre)}</p><p>Impreso por: ${esc(perfil.nombres)} ${esc(perfil.apellidos)} · Fecha: ${esc(hoy)}</p></div><img src="${niv.nombre && /preprimaria/i.test(niv.nombre) ? 'logo-nido.png' : esc(CONFIG.LOGO)}" alt="" onerror="this.remove()"></div>
+ <table><thead><tr><th>No.</th><th>Alumno</th>${evs.map(e => `<th>${abrEv(e)}<br><small>/${+e.valor_maximo}</small></th>`).join('')}<th>Zona<br><small>/40</small></th><th>PMA<br><small>/${niv.pma_max}</small></th><th>Total<br><small>/100</small></th></tr></thead><tbody>${cuerpo}</tbody></table>
+ <div class="leyenda">${leyenda || '<p>Sin cortos ni actividades.</p>'}</div></div>`);
+ };
  refrescar();
 }
 
@@ -890,7 +954,7 @@ async function vistaUsuarios(abrir){
  const {data:pi} = conIdioma ? await sb.from('perfiles').select('idiomas_exp').eq('id', u.id).maybeSingle() : {data:null};
  const idis = (pi && pi.idiomas_exp) || [];
  const act = Object.fromEntries((pm || []).map(x => [x.modulo, x.nivel]));
- const LEC = {actitudinales:1, notas:1, inasistencias:1, unidades:1, solvencia:1, comentarios:1, universidad:1, expedientes:1, asignaciones:1, boletas:0, listados:0, maestros:0};
+ const LEC = {actitudinales:1, notas:1, inasistencias:1, unidades:1, sabana:1, solvencia:1, comentarios:1, universidad:1, expedientes:1, asignaciones:1, boletas:0, listados:0, maestros:0};
  const mods = MODULOS.filter(m => m.id in LEC && m.f && m.r.includes(u.rol));
  H.innerHTML = `<div class="panel"><h3>Módulos de ${esc(u.apellidos)}, ${esc(u.nombres)} (${esc(ROLES[u.rol])})</h3><p class="mut">Solo aparecen los módulos que su rol permite. Aquí puedes dejar uno en solo lectura o quitarlo.</p>
  <div class="scroll"><table><thead><tr><th>Módulo</th><th>Acceso</th></tr></thead><tbody>${mods.map(m => `<tr><td>${esc(m.n)}</td><td><select data-pm="${m.id}"><option value="">${LEC[m.id] ? 'Edición (según su rol)' : 'Con acceso'}</option>${LEC[m.id] ? `<option value="lectura" ${act[m.id] === 'lectura' ? 'selected' : ''}>Solo lectura</option>` : ''}<option value="ninguno" ${act[m.id] === 'ninguno' ? 'selected' : ''}>Sin acceso</option></select></td></tr>`).join('')}</tbody></table></div>
@@ -1373,7 +1437,7 @@ async function vistaBoletas(){
 }
 function boletasUI(grupos, enc){
  const M = $('#main');
- M.innerHTML = `<div class="panel no-print"><h2>Boletas</h2>${enc ? '<p class="mut">Estas boletas están disponibles porque la unidad está cerrada y coordinación ya la habilitó. Solo aparecen esas unidades.</p>' : ''}<label>Grado y sección<select id="bg">${grupos.map(x => `<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label></div><div id="blista" class="no-print"></div><div id="bol"></div>`;
+ M.innerHTML = `<div class="panel no-print"><h2>Boletas</h2><p class="mut">Cada unidad aparece en la boleta cuando está cerrada y su sábana tiene el Vo. Bo. de dirección.</p>${enc ? '<p class="mut">Estas boletas están disponibles porque la unidad está cerrada y coordinación ya la habilitó. Solo aparecen esas unidades.</p>' : ''}<label>Grado y sección<select id="bg">${grupos.map(x => `<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label></div><div id="blista" class="no-print"></div><div id="bol"></div>`;
  const cargar = async () => {
  const grupo = grupos.find(x => String(x.id) === $('#bg').value), L = $('#blista'); $('#bol').innerHTML = '';
  L.innerHTML = '<p class="mut">Cargando alumnos…</p>';
@@ -1422,10 +1486,13 @@ function boletasUI(grupos, enc){
  sb.from('catalogo_comentarios').select('id,texto')
  ]);
  const txt = Object.fromEntries((cat.data || []).map(c => [c.id, c.texto])), nb = [];
- const ce = enc ? grupo.cerradas : [1, 2, 3, 4], soloCerradas = z => ce.includes(z.unidad);
+ let ce = enc ? grupo.cerradas : [1, 2, 3, 4];
+ if (!enc){ const ub = await sb.rpc('unidades_boleta', {p_grupo:grupo.id}); ce = ub.error ? [] : (ub.data || []); }
+ if (!ce.length) aviso = (aviso ? aviso + ' ' : '') + 'Todavía no hay ninguna unidad con la sábana cerrada (Vo. Bo. de dirección); por eso las boletas salen sin notas.';
+ const soloCerradas = z => ce.includes(z.unidad);
  if (enc) (com.data || []).forEach(c => { txt[c.comentario_en_id] = c.texto_en; txt[c.observacion_es_id] = c.texto_es; });
  for (let k = 0; k < lista.length; k += 6) nb.push(...await Promise.all(lista.slice(k, k + 6).map(f => sb.rpc('boleta_notas', {p_inscripcion:f.i.id}))));
- if (enc) nb.forEach(r => { if (!r.error && r.data) r.data = r.data.map(x => ({...x, u1:ce.includes(1) ? x.u1 : null, u2:ce.includes(2) ? x.u2 : null, u3:ce.includes(3) ? x.u3 : null, u4:ce.includes(4) ? x.u4 : null})); });
+ nb.forEach(r => { if (!r.error && r.data) r.data = r.data.map(x => ({...x, u1:ce.includes(1) ? x.u1 : null, u2:ce.includes(2) ? x.u2 : null, u3:ce.includes(3) ? x.u3 : null, u4:ce.includes(4) ? x.u4 : null})); });
  B.innerHTML = `<div class="barra no-print"><button class="btn" id="bimp">${ico('imprimir')}Imprimir o guardar como PDF</button></div>${aviso ? `<p class="aviso no-print">${esc(aviso)}</p>` : ''}`
  + lista.map((f, n) => boletaHtml(f, nb[n], grupo, (ina.data || []).filter(soloCerradas), (com.data || []).filter(soloCerradas), txt)).join('');
  ajustarBoletas();
@@ -2212,7 +2279,7 @@ async function vistaListados(){
  const {data:ins, error} = await sb.from('inscripciones').select('id,alumno_id').eq('grupo_id', x.id); if (error) throw error;
  if (!ins.length) return [];
  const {data:al, error:e2} = await sb.from('alumnos').select('id,clave,nombres,apellidos').in('id', ins.map(i => i.alumno_id)); if (e2) throw e2;
- return al.sort((p, q) => (p.apellidos + p.nombres).localeCompare(q.apellidos + q.nombres)).map((a, n) => ({'No.':n + 1, Clave:a.clave, Apellidos:a.apellidos, Nombres:a.nombres}));
+ return al.sort((p, q) => (p.apellidos + p.nombres).localeCompare(q.apellidos + q.nombres)).map((a, n) => ({'No.':n + 1, Apellidos:a.apellidos, Nombres:a.nombres}));
  };
  $('#lg').onchange = async () => {
  const x = grupos.find(y => String(y.id) === $('#lg').value), B = $('#lbol'); if (!x){ B.innerHTML = ''; return; }
@@ -2221,7 +2288,7 @@ async function vistaListados(){
  const filas = await traer(x), hoy = new Date().toLocaleDateString('es-GT');
  B.innerHTML = `<div class="barra no-print"><button class="btn" id="lxl">Descargar Excel</button><button class="btn sec" id="lim">${ico('imprimir')}Imprimir o guardar como PDF</button></div>
  <div class="boleta lst"><div class="lhead"><div class="ltxt"><h3>Colegio Bilingüe Campo Real</h3><p><b>Listado oficial de alumnos</b></p><p>${esc(x.gn)} · Sección ${esc(x.sn)} · Año escolar ${esc(anio.nombre)}</p><p>Total de alumnos: ${filas.length} · Fecha: ${esc(hoy)}</p></div><img class="llogo" src="${x.nido ? 'logo-nido.png' : esc(CONFIG.LOGO)}" alt="" onerror="this.remove()"></div>
- <table><thead><tr><th>No.</th><th>Clave</th><th>Apellidos</th><th>Nombres</th></tr></thead><tbody>${filas.map(f => `<tr><td>${f['No.']}</td><td>${esc(f.Clave)}</td><td>${esc(f.Apellidos)}</td><td>${esc(f.Nombres)}</td></tr>`).join('')}</tbody></table></div>`;
+ <table><thead><tr><th>No.</th><th>Apellidos</th><th>Nombres</th></tr></thead><tbody>${filas.map(f => `<tr><td>${f['No.']}</td><td>${esc(f.Apellidos)}</td><td>${esc(f.Nombres)}</td></tr>`).join('')}</tbody></table></div>`;
  $('#lxl').onclick = () => typeof XLSX === 'undefined' ? toast('No se pudo cargar el lector de Excel. Recarga la página.', 'mal') : bajarXlsx(filas, x.nom.slice(0, 31), `listado_${x.nom.replace(/\s+/g, '_')}.xlsx`);
  $('#lim').onclick = () => window.print();
  } catch (e){ B.innerHTML = `<p class="err">${esc(traducir(e))}</p>`; }
@@ -2236,6 +2303,191 @@ async function vistaListados(){
  } catch (e){ toast(traducir(e), 'mal'); }
  b.disabled = false; b.textContent = 'Descargar Excel de todos los grupos';
  };
+}
+
+/* ---------- Ayudas nuevas (12-dic) ---------- */
+const hoyISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const fechaCorta = v => { if (!v) return ''; const [a, m, d] = String(v).slice(0, 10).split('-'); return `${d}/${m}/${a}`; };
+
+function imprimirOficio(html){
+ const main = $('#main'); let R = $('#regimp');
+ if (!R){ R = document.createElement('div'); R.id = 'regimp'; main.appendChild(R); }
+ R.innerHTML = html; document.body.classList.add('pr-oficio');
+ const fin = () => { document.body.classList.remove('pr-oficio'); R.innerHTML = ''; window.removeEventListener('afterprint', fin); };
+ window.addEventListener('afterprint', fin); setTimeout(() => window.print(), 60);
+}
+
+function globo(el, html){
+ let g = $('#globo'); if (!g){ g = document.createElement('div'); g.id = 'globo'; g.setAttribute('role', 'tooltip'); document.body.appendChild(g); }
+ const mostrar = () => { g.innerHTML = html; g.style.display = 'block'; const r = el.getBoundingClientRect(), w = g.offsetWidth;
+ g.style.left = Math.min(Math.max(8, r.left + window.scrollX + r.width / 2 - w / 2), window.scrollX + document.documentElement.clientWidth - w - 8) + 'px'; g.style.top = (r.bottom + window.scrollY + 8) + 'px'; };
+ const ocultar = () => { g.style.display = 'none'; };
+ el.addEventListener('mouseenter', mostrar); el.addEventListener('mouseleave', ocultar); el.addEventListener('focus', mostrar); el.addEventListener('blur', ocultar);
+}
+
+function dlgEval(o){
+ return new Promise(res => {
+ const d = document.createElement('dialog'); d.className = 'dlg';
+ d.innerHTML = `<form class="dlgf" onsubmit="return false"><h3>${esc(o.titulo)}</h3>
+ <label>Sobre cuánto se califica<input type="text" inputmode="decimal" id="dv" value="${esc(o.max)}"></label>
+ <label>Nombre o descripción${o.obligatoria ? ' *' : ''}<textarea id="dd" rows="3" maxlength="400" placeholder="Ej.: Resumen del cuento, pág. 45 del libro">${esc(o.desc || '')}</textarea></label>
+ <div class="sel"><label>Fecha en que se asignó<input type="date" id="dfa" value="${esc(o.fa || hoyISO())}"></label><label>Fecha de entrega<input type="date" id="dfe" value="${esc(o.fe || '')}"></label></div>
+ <p class="err" id="derr" hidden></p>
+ <div class="barra"><button type="button" class="btn" id="dok">Guardar</button><button type="button" class="btn sec" id="dno">Cancelar</button>${o.borrar ? '<button type="button" class="btn sec" id="dbo">Eliminar columna</button>' : ''}</div></form>`;
+ document.body.appendChild(d);
+ const cerrar = v => { try { d.close(); } catch (_) {} d.remove(); res(v); };
+ d.querySelector('#dno').onclick = () => cerrar(null);
+ d.addEventListener('cancel', ev => { ev.preventDefault(); cerrar(null); });
+ const bo = d.querySelector('#dbo'); if (bo) bo.onclick = () => cerrar('BORRAR');
+ d.querySelector('#dok').onclick = () => {
+ const max = parseFloat(d.querySelector('#dv').value.replace(',', '.')), desc = d.querySelector('#dd').value.trim(), fa = d.querySelector('#dfa').value, fe = d.querySelector('#dfe').value, E = d.querySelector('#derr');
+ const mal = !(max > 0 && max <= 9999) ? 'Escribe un número mayor que 0 en "sobre cuánto".' : (o.obligatoria && !desc) ? 'Escribe el nombre o la descripción.' : (fa && fe && fe < fa) ? 'La fecha de entrega no puede ser antes de la fecha en que se asignó.' : '';
+ if (mal){ E.textContent = mal; E.hidden = false; return; }
+ cerrar({max, desc:desc || null, fa:fa || null, fe:fe || null});
+ };
+ d.showModal();
+ });
+}
+
+/* ---------- Campana de notificaciones ---------- */
+let _campTimer = null, _campCanal = null, _campClick = null;
+function detenerCampana(){
+ clearInterval(_campTimer); _campTimer = null;
+ if (_campCanal){ try { sb.removeChannel(_campCanal); } catch (_) {} _campCanal = null; }
+ if (_campClick){ document.removeEventListener('click', _campClick); _campClick = null; }
+ const p = $('#pnotif'); if (p) p.remove();
+}
+async function contarNotif(){
+ const {count, error} = await sb.from('notificaciones').select('id', {count:'exact', head:true}).eq('leida', false);
+ const g = $('#gcamp'); if (!g || error) return;
+ g.textContent = count > 99 ? '99+' : String(count || 0); g.hidden = !count;
+ const b = $('#campana'); if (b) b.setAttribute('aria-label', count ? `Notificaciones, ${count} sin leer` : 'Notificaciones');
+}
+async function listarNotif(){
+ const P = $('#pnotif'); if (!P) return;
+ const {data, error} = await sb.from('notificaciones').select('id,titulo,detalle,enlace,leida,creada_en').order('creada_en', {ascending:false}).limit(30);
+ if (error){ P.innerHTML = `<p class="err" style="padding:1rem">${esc(traducir(error))}</p>`; return; }
+ P.innerHTML = `<div class="pn-cab"><b>Notificaciones</b><button type="button" class="btn sec" id="pnleer" ${data.some(n => !n.leida) ? '' : 'disabled'}>Marcar todas como leídas</button></div>`
+ + (data.length ? data.map(n => `<button type="button" class="pn-it ${n.leida ? '' : 'nueva'}" data-n="${n.id}" data-e="${esc(n.enlace || '')}"><b>${esc(n.titulo)}</b>${n.detalle ? `<span>${esc(n.detalle)}</span>` : ''}<small>${esc(new Date(n.creada_en).toLocaleString('es-GT', {dateStyle:'short', timeStyle:'short'}))}</small></button>`).join('') : '<p class="mut" style="padding:1rem">No tienes notificaciones.</p>');
+ const L = $('#pnleer'); if (L) L.onclick = async () => { await sb.from('notificaciones').update({leida:true}).eq('leida', false); contarNotif(); listarNotif(); };
+ P.querySelectorAll('.pn-it').forEach(b => b.onclick = async () => {
+ await sb.from('notificaciones').update({leida:true}).eq('id', b.dataset.n); contarNotif();
+ const e = b.dataset.e, m = MODULOS.find(x => x.id === e && x.f && x.r.includes(perfil.rol));
+ if (m){ P.remove(); ir(m.id); } else listarNotif();
+ });
+}
+function iniciarCampana(){
+ detenerCampana(); contarNotif(); _campTimer = setInterval(contarNotif, 60000);
+ try { _campCanal = sb.channel('notif-' + perfil.id).on('postgres_changes', {event:'*', schema:'public', table:'notificaciones', filter:'usuario_id=eq.' + perfil.id}, () => { contarNotif(); if ($('#pnotif')) listarNotif(); }).subscribe(); } catch (_) {}
+ $('#campana').onclick = ev => {
+ ev.stopPropagation(); const p = $('#pnotif'); if (p){ p.remove(); return; }
+ const P = document.createElement('div'); P.id = 'pnotif'; P.className = 'pnotif'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-label', 'Notificaciones');
+ P.onclick = e2 => e2.stopPropagation(); document.body.appendChild(P); listarNotif();
+ };
+ _campClick = () => { const p = $('#pnotif'); if (p) p.remove(); };
+ document.addEventListener('click', _campClick);
+}
+
+/* ---------- Sábana de notas ---------- */
+let _motivoSab = '';
+async function vistaSabana(){
+ const M = $('#main');
+ if (!anio){ M.innerHTML = '<div class="panel"><p>No hay un año escolar activo.</p></div>'; return; }
+ M.innerHTML = '<p class="mut">Cargando…</p>';
+ const rs = await Promise.all([sb.from('grados').select('id,nombre,orden,etiquetas_periodo,nivel_id'), sb.from('secciones').select('id,nombre'), gruposAnio('id,grado_id,seccion_id'), sb.from('niveles').select('id,nombre')]);
+ const fallo = rs.find(r => r.error);
+ if (fallo){ M.innerHTML = `<p class="err">${esc(traducir(fallo.error))}</p>`; return; }
+ const [g, s, gp, nv] = rs.map(r => r.data), gr = Object.fromEntries(g.map(x => [x.id, x])), se = Object.fromEntries(s.map(x => [x.id, x.nombre])), nvn = Object.fromEntries(nv.map(n => [n.id, n.nombre]));
+ let grupos = gp.map(x => { const gd = gr[x.grado_id]; return {id:x.id, grado_id:x.grado_id, grado:gd, gn:gd.nombre, sn:se[x.seccion_id], nom:gd.nombre + ' ' + se[x.seccion_id], nido:/preprimaria/i.test(nvn[gd.nivel_id] || '')}; })
+ .filter(x => !x.nido).sort((a, b) => a.grado.orden - b.grado.orden || String(a.sn).localeCompare(String(b.sn)));
+ if (['coordinador', 'subcoordinador'].includes(perfil.rol) && perfil.grados_ids && perfil.grados_ids.length) grupos = grupos.filter(x => perfil.grados_ids.includes(x.grado_id));
+ if (!grupos.length){ M.innerHTML = '<div class="panel"><p>No hay grupos para mostrar. La sábana es para Primaria en adelante.</p></div>'; return; }
+ M.innerHTML = `<div class="panel no-print"><h2>Sábana de notas</h2><p class="mut">Aquí se revisan las notas finales de cada curso antes de que lleguen a la boleta. Escribe la corrección en la casilla de abajo de cada nota (si la dejas vacía, la boleta usa la nota original). Los cambios se hacen aquí, no en la zona ni en el examen.</p><div class="sel"><label>Grado y sección<select id="sbg"><option value="">Elegir…</option>${grupos.map(x => `<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label><label>Unidad<select id="sbu" disabled></select></label></div></div><div id="sbcuerpo"></div>`;
+ const gSel = () => grupos.find(x => String(x.id) === $('#sbg').value);
+ $('#sbg').onchange = () => { const x = gSel(); $('#sbu').innerHTML = x ? '<option value="">Elegir…</option>' + x.grado.etiquetas_periodo.map((e, i) => `<option value="${i + 1}">${esc(e)}</option>`).join('') : ''; $('#sbu').disabled = !x; $('#sbcuerpo').innerHTML = ''; };
+ $('#sbu').onchange = () => { const x = gSel(), u = +$('#sbu').value; if (x && u) cargarSabana(x, u); else $('#sbcuerpo').innerHTML = ''; };
+}
+
+async function cargarSabana(grupo, unidad){
+ const T = $('#sbcuerpo'); T.innerHTML = '<p class="mut">Cargando sábana…</p>';
+ const {data:ins, error:e1} = await sb.from('inscripciones').select('id,alumno_id').eq('grupo_id', grupo.id);
+ if (e1){ T.innerHTML = `<p class="err">${esc(traducir(e1))}</p>`; return; }
+ if (!ins.length){ T.innerHTML = `<div class="panel"><p><b>${esc(grupo.nom)}</b> todavía no tiene alumnos inscritos.</p></div>`; return; }
+ const [al, asg, dat, est, ue] = await Promise.all([
+ sb.from('alumnos').select('id,nombres,apellidos').in('id', ins.map(i => i.alumno_id)),
+ sb.from('asignaturas').select('id,nombre,orden,escala').eq('grado_id', grupo.grado_id).eq('activa', true).eq('es_calculada', false).order('orden'),
+ sb.rpc('sabana_datos', {p_grupo:grupo.id, p_unidad:unidad}),
+ sb.rpc('sabana_estados', {p_grupo:grupo.id}),
+ sb.from('unidades_estado').select('abierta').eq('anio_id', anio.id).eq('grado_id', grupo.grado_id).eq('unidad', unidad).maybeSingle()
+ ]);
+ const fallo = [al, asg, dat, est, ue].find(r => r.error);
+ if (fallo){ T.innerHTML = `<p class="err">${esc(traducir(fallo.error))}</p>`; return; }
+ const cursos = asg.data.filter(a => String(a.escala) !== 'literal');
+ const ali = Object.fromEntries(al.data.map(a => [a.id, a]));
+ const filas = ins.map(i => ({i, a:ali[i.alumno_id]})).filter(f => f.a).sort((x, y) => (x.a.apellidos + x.a.nombres).localeCompare(y.a.apellidos + y.a.nombres));
+ const D = {}; dat.data.forEach(r => { D[r.inscripcion_id + ':' + r.asignatura_id] = {nota:r.nota == null ? null : +r.nota, corregida:r.corregida == null ? null : +r.corregida}; });
+ const E = est.data.find(x => +x.unidad === unidad) || {estado:'borrador'}, estado = E.estado, uAbierta = !(ue.data && ue.data.abierta === false);
+ const esDir = ['administrador', 'director'].includes(perfil.rol), puedeEd = (esDir || perfil.rol === 'coordinador') && (perfil.permisos || {}).sabana !== 'lectura';
+ const edita = puedeEd && estado !== 'cerrada';
+ const TXT = {borrador:'Borrador', autorizada:'Autorizada por coordinación', cerrada:'Cerrada con el Vo. Bo. de dirección'};
+ const COL = v => v == null ? '' : v < 60 ? 'r' : v < 70 ? 'v' : '';
+ const fh = v => v ? new Date(v).toLocaleString('es-GT', {dateStyle:'short', timeStyle:'short'}) : '';
+ let soloBajas = false;
+ const ncorr = () => Object.values(D).filter(d => d.corregida != null).length;
+ const celda = (iid, a) => { const d = D[iid + ':' + a.id] || {}, n = d.nota, c = d.corregida, ver = !soloBajas || (n != null && n < 70) || c != null;
+ return `<td class="sc"><span class="sn ${COL(n)}">${ver && n != null ? Math.round(n) : ''}</span><input class="scor ${COL(c)}" data-i="${iid}" data-a="${a.id}" data-o="${c ?? ''}" value="${c == null ? '' : Math.round(c * 100) / 100}" inputmode="decimal" aria-label="Corrección de ${esc(a.nombre)}" ${edita ? '' : 'disabled'}></td>`; };
+ const pintar = () => {
+ const botones = [];
+ if (puedeEd && estado === 'borrador') botones.push('<button type="button" class="btn" data-acc="autorizar">Autorizar sábana</button>');
+ if (puedeEd && estado === 'autorizada') botones.push('<button type="button" class="btn sec" data-acc="devolver">Devolver a borrador</button>');
+ if (esDir && estado === 'autorizada') botones.push('<button type="button" class="btn" data-acc="cerrar">Dar Vo. Bo. de dirección</button>');
+ if (esDir && estado === 'cerrada') botones.push('<button type="button" class="btn sec" data-acc="reabrir">Reabrir con motivo</button>');
+ T.innerHTML = `<div class="panel no-print"><div class="barra"><span class="tag ${estado === 'cerrada' ? 'ok' : estado === 'autorizada' ? 'par' : 'mal'}">${TXT[estado]}</span>${botones.join('')}<button type="button" class="btn sec" id="sbimp">${ico('imprimir')}Imprimir sábana (oficio)</button></div>
+ <p class="mut">${E.autorizada_por ? `Autorizada por ${esc(E.autorizada_por)} el ${esc(fh(E.autorizada_en))}. ` : ''}${E.cerrada_por ? `Vo. Bo. de ${esc(E.cerrada_por)} el ${esc(fh(E.cerrada_en))}. ` : ''}${ncorr()} nota(s) corregida(s). Las boletas y el envío por correo de esta unidad se habilitan solo con el Vo. Bo. de dirección. Inglés (L-3) y Average se recalculan solos con las notas corregidas.</p>
+ ${uAbierta && estado === 'borrador' ? '<p class="aviso">La unidad sigue abierta. Ciérrala en el módulo Unidades antes de autorizar la sábana.</p>' : ''}
+ ${estado === 'cerrada' ? `<p class="aviso">${esDir ? 'La sábana está cerrada. Para corregir una nota, reábrela con un motivo.' : 'La sábana está cerrada con el Vo. Bo. de dirección. Para corregir una nota, pide a dirección que la reabra.'}</p>` : ''}
+ <label class="chk"><input type="checkbox" id="sbbaj" ${soloBajas ? 'checked' : ''}> Mostrar solo notas menores a 70</label></div>
+ <div class="panel no-print"><h3>${esc(grupo.nom)}, ${esc(grupo.grado.etiquetas_periodo[unidad - 1])}</h3><div class="scroll"><table class="dgt sab"><thead><tr><th>No.</th><th>Nombre completo</th>${cursos.map(a => `<th class="vt"><span>${esc(a.nombre)}</span></th>`).join('')}</tr></thead><tbody>
+ ${filas.map(({i, a}, n) => `<tr><td class="no">${n + 1}</td><td class="nm">${esc(a.apellidos)}, ${esc(a.nombres)}</td>${cursos.map(c => celda(i.id, c)).join('')}</tr>`).join('')}</tbody></table></div></div>
+ <div class="panel no-print"><details id="sbhist"><summary><b>Registro de cambios</b></summary><div id="sbhc"></div></details></div>`;
+ $('#sbbaj').onchange = ev => { soloBajas = ev.target.checked; pintar(); };
+ $('#sbimp').onclick = imprimir;
+ T.querySelectorAll('button[data-acc]').forEach(b => b.onclick = async () => {
+ const acc = b.dataset.acc; let motivo = '';
+ if (acc === 'reabrir'){ motivo = prompt('Motivo para reabrir la sábana (obligatorio):', ''); if (motivo === null) return; if (!motivo.trim()) return toast('Escribe el motivo.', 'mal'); }
+ else if (acc === 'autorizar' && !confirm('¿Autorizar esta sábana? Después solo dirección podrá darle el Vo. Bo.')) return;
+ else if (acc === 'cerrar' && !confirm('¿Dar el Vo. Bo. de dirección? Las boletas de esta unidad se podrán ver y enviar.')) return;
+ b.disabled = true;
+ const {error} = await sb.rpc('sabana_cambiar_estado', {p_grupo:grupo.id, p_unidad:unidad, p_accion:acc, p_motivo:motivo});
+ if (error){ b.disabled = false; return toast(traducir(error), 'mal'); }
+ toast('Listo.', 'ok'); cargarSabana(grupo, unidad);
+ });
+ T.querySelectorAll('input.scor').forEach(inp => inp.onchange = async () => {
+ const raw = inp.value.trim().replace(',', '.');
+ if (raw === inp.dataset.o) return;
+ if (raw !== '' && (!/^\d{1,3}(\.\d{1,2})?$/.test(raw) || +raw > 100)){ inp.classList.add('malo'); return toast('Escribe un número entre 0 y 100.', 'mal'); }
+ let motivo = '';
+ if (raw !== ''){ const m = prompt('Motivo del cambio (opcional). Queda en el registro.', _motivoSab); if (m === null){ inp.value = inp.dataset.o; return; } motivo = m; _motivoSab = m; }
+ const {error} = await sb.rpc('sabana_corregir', {p_inscripcion:inp.dataset.i, p_asignatura:+inp.dataset.a, p_unidad:unidad, p_valor:raw === '' ? null : +raw, p_motivo:motivo});
+ if (error){ inp.classList.add('malo'); return toast(traducir(error), 'mal'); }
+ inp.classList.remove('malo'); inp.dataset.o = raw;
+ const k = inp.dataset.i + ':' + inp.dataset.a; D[k] = D[k] || {nota:null, corregida:null}; D[k].corregida = raw === '' ? null : +raw;
+ inp.className = 'scor ' + COL(D[k].corregida);
+ });
+ const H = $('#sbhist'); let cargado = false;
+ H.ontoggle = async () => {
+ if (!H.open || cargado) return; cargado = true;
+ const {data, error} = await sb.rpc('sabana_historial', {p_grupo:grupo.id, p_unidad:unidad});
+ $('#sbhc').innerHTML = error ? `<p class="err">${esc(traducir(error))}</p>` : data.length ? `<div class="scroll"><table><thead><tr><th>Fecha</th><th>Quién</th><th>Qué</th><th>Detalle</th><th>Motivo</th></tr></thead><tbody>${data.map(r => `<tr><td>${esc(fh(r.cuando))}</td><td>${esc(r.quien || '')}</td><td>${esc(r.que)}</td><td>${esc(r.detalle)}</td><td>${esc(r.motivo || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">Todavía no hay cambios.</p>';
+ };
+ };
+ const imprimir = () => {
+ const hoy = new Date().toLocaleDateString('es-GT');
+ const cuerpo = filas.map(({i, a}, n) => `<tr><td>${n + 1}</td><td class="nm">${esc(a.apellidos)}, ${esc(a.nombres)}</td>${cursos.map(c => { const d = D[i.id + ':' + c.id] || {}, n1 = d.nota, c1 = d.corregida, ver = !soloBajas || (n1 != null && n1 < 70) || c1 != null; return `<td class="sc"><span class="sn ${COL(n1)}">${ver && n1 != null ? Math.round(n1) : ''}</span><span class="sk ${COL(c1)}">${c1 == null ? '' : Math.round(c1 * 100) / 100}</span></td>`; }).join('')}</tr>`).join('');
+ imprimirOficio(`<div class="hoja-of"><div class="rh"><div><h3>Colegio Bilingüe Campo Real</h3><p><b>Sábana de notas</b> · ${esc(grupo.nom)} · ${esc(grupo.grado.etiquetas_periodo[unidad - 1])} · Año escolar ${esc(anio.nombre)}</p><p>Estado: ${esc(TXT[estado])} · Fecha: ${esc(hoy)}</p></div><img src="${esc(CONFIG.LOGO)}" alt="" onerror="this.remove()"></div>
+ <table class="dgt"><thead><tr><th>No.</th><th>Nombre completo</th>${cursos.map(a => `<th class="vt"><span>${esc(a.nombre)}</span></th>`).join('')}</tr></thead><tbody>${cuerpo}</tbody></table></div>`);
+ };
+ pintar();
 }
 
 iniciar();
