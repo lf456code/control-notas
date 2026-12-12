@@ -588,7 +588,7 @@ async function entrar(user){
 function vistaApp(){
  const verCampana = [...DIR, 'subcoordinador'].includes(perfil.rol);
  const mods = MODULOS.filter(m => m.r.includes(perfil.rol) && (perfil.rol === 'administrador' || (perfil.permisos || {})[m.id] !== 'ninguno') && (m.id !== 'boletas' || perfil.rol !== 'docente' || (perfil.boletasEnc || []).length));
- $('#app').innerHTML = `<header class="top"><img class="logo hlogo" src="logo-encabezado.png" alt="" onerror="logoFalla(this)"><div class="tit"><b>${esc(CONFIG.COLEGIO)}</b><small>Control de notas${anio ? ', año ' + esc(anio.nombre) : ''} · versión 12-dic-C</small></div>
+ $('#app').innerHTML = `<header class="top"><img class="logo hlogo" src="logo-encabezado.png" alt="" onerror="logoFalla(this)"><div class="tit"><b>${esc(CONFIG.COLEGIO)}</b><small>Control de notas${anio ? ', año ' + esc(anio.nombre) : ''} · versión 12-dic-D</small></div>
  <div class="user"><span>${esc(perfil.nombres)} ${esc(perfil.apellidos)}</span><em>${ROLES[perfil.rol]}</em>${verCampana ? '<button class="btn sec campana" id="campana" type="button" aria-label="Notificaciones" title="Notificaciones">' + ico('campana') + '<span class="globo" id="gcamp" hidden>0</span></button>' : ''}<button class="btn sec" id="out" aria-label="Salir" title="Salir">${ico('salir')}</button></div></header>
  <div class="mbar no-print"><button type="button" id="menubtn" aria-label="Abrir menú" aria-expanded="false">${ico('hamb')}Menú</button><span id="modact"></span></div>
  <div class="nav-fondo no-print" id="navfondo"></div>
@@ -2399,9 +2399,9 @@ async function vistaSabana(){
  if (fallo){ M.innerHTML = `<p class="err">${esc(traducir(fallo.error))}</p>`; return; }
  const [g, s, gp, nv] = rs.map(r => r.data), gr = Object.fromEntries(g.map(x => [x.id, x])), se = Object.fromEntries(s.map(x => [x.id, x.nombre])), nvn = Object.fromEntries(nv.map(n => [n.id, n.nombre]));
  let grupos = gp.map(x => { const gd = gr[x.grado_id]; return {id:x.id, grado_id:x.grado_id, grado:gd, gn:gd.nombre, sn:se[x.seccion_id], nom:gd.nombre + ' ' + se[x.seccion_id], nido:/preprimaria/i.test(nvn[gd.nivel_id] || '')}; })
- .filter(x => !x.nido).sort((a, b) => a.grado.orden - b.grado.orden || String(a.sn).localeCompare(String(b.sn)));
+ .sort((a, b) => a.grado.orden - b.grado.orden || String(a.sn).localeCompare(String(b.sn)));
  if (['coordinador', 'subcoordinador'].includes(perfil.rol) && perfil.grados_ids && perfil.grados_ids.length) grupos = grupos.filter(x => perfil.grados_ids.includes(x.grado_id));
- if (!grupos.length){ M.innerHTML = '<div class="panel"><p>No hay grupos para mostrar. La sábana es para Primaria en adelante.</p></div>'; return; }
+ if (!grupos.length){ M.innerHTML = '<div class="panel"><p>No hay grupos para mostrar.</p></div>'; return; }
  M.innerHTML = `<div class="panel no-print"><h2>Sábana de notas</h2><p class="mut">Aquí se revisan las notas finales de cada curso antes de que lleguen a la boleta. Escribe la corrección en la casilla de abajo de cada nota (si la dejas vacía, la boleta usa la nota original). Los cambios se hacen aquí, no en la zona ni en el examen.</p><div class="sel"><label>Grado y sección<select id="sbg"><option value="">Elegir…</option>${grupos.map(x => `<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label><label>Unidad<select id="sbu" disabled></select></label></div></div><div id="sbcuerpo"></div>`;
  const gSel = () => grupos.find(x => String(x.id) === $('#sbg').value);
  $('#sbg').onchange = () => { const x = gSel(); $('#sbu').innerHTML = x ? '<option value="">Elegir…</option>' + x.grado.etiquetas_periodo.map((e, i) => `<option value="${i + 1}">${esc(e)}</option>`).join('') : ''; $('#sbu').disabled = !x; $('#sbcuerpo').innerHTML = ''; };
@@ -2422,20 +2422,22 @@ async function cargarSabana(grupo, unidad){
  ]);
  const fallo = [al, asg, dat, est, ue].find(r => r.error);
  if (fallo){ T.innerHTML = `<p class="err">${esc(traducir(fallo.error))}</p>`; return; }
- const cursos = asg.data.filter(a => String(a.escala) !== 'literal');
+ const cursos = asg.data, esLit = Object.fromEntries(cursos.map(a => [a.id, String(a.escala) === 'literal']));
  const ali = Object.fromEntries(al.data.map(a => [a.id, a]));
  const filas = ins.map(i => ({i, a:ali[i.alumno_id]})).filter(f => f.a).sort((x, y) => (x.a.apellidos + x.a.nombres).localeCompare(y.a.apellidos + y.a.nombres));
- const D = {}; dat.data.forEach(r => { D[r.inscripcion_id + ':' + r.asignatura_id] = {nota:r.nota == null ? null : +r.nota, corregida:r.corregida == null ? null : +r.corregida}; });
+ const D = {}; dat.data.forEach(r => { D[r.inscripcion_id + ':' + r.asignatura_id] = {nota:r.nota != null ? +r.nota : (r.nota_lit || null), corregida:r.corregida != null ? +r.corregida : (r.corregida_lit || null)}; });
  const E = est.data.find(x => +x.unidad === unidad) || {estado:'borrador'}, estado = E.estado, uAbierta = !(ue.data && ue.data.abierta === false);
  const esDir = ['administrador', 'director'].includes(perfil.rol), puedeEd = (esDir || perfil.rol === 'coordinador') && (perfil.permisos || {}).sabana !== 'lectura';
  const edita = puedeEd && estado !== 'cerrada';
  const TXT = {borrador:'Borrador', autorizada:'Autorizada por coordinación', cerrada:'Cerrada con el Vo. Bo. de dirección'};
- const COL = v => v == null ? '' : v < 60 ? 'r' : v < 70 ? 'v' : '';
+ const COL = v => v == null ? '' : typeof v === 'string' ? (v === 'D' ? 'r' : v === 'C' ? 'v' : '') : v < 60 ? 'r' : v < 70 ? 'v' : '';
+ const bajo = v => v != null && (typeof v === 'string' ? (v === 'C' || v === 'D') : v < 70);
+ const mostrarV = v => v == null ? '' : typeof v === 'string' ? v : String(Math.round(v * 100) / 100);
  const fh = v => v ? new Date(v).toLocaleString('es-GT', {dateStyle:'short', timeStyle:'short'}) : '';
  let soloBajas = false;
  const ncorr = () => Object.values(D).filter(d => d.corregida != null).length;
- const celda = (iid, a) => { const d = D[iid + ':' + a.id] || {}, n = d.nota, c = d.corregida, ver = !soloBajas || (n != null && n < 70) || c != null;
- return `<td class="sc"><span class="sn ${COL(n)}">${ver && n != null ? Math.round(n) : ''}</span><input class="scor ${COL(c)}" data-i="${iid}" data-a="${a.id}" data-o="${c ?? ''}" value="${c == null ? '' : Math.round(c * 100) / 100}" inputmode="decimal" aria-label="Corrección de ${esc(a.nombre)}" ${edita ? '' : 'disabled'}></td>`; };
+ const celda = (iid, a) => { const d = D[iid + ':' + a.id] || {}, n = d.nota, c = d.corregida, ver = !soloBajas || bajo(n) || c != null;
+ return `<td class="sc"><span class="sn ${COL(n)}">${ver ? mostrarV(n) : ''}</span><input class="scor ${COL(c)}" data-i="${iid}" data-a="${a.id}" data-o="${mostrarV(c)}" value="${mostrarV(c)}" ${esLit[a.id] ? 'maxlength="1" inputmode="text"' : 'inputmode="decimal"'} aria-label="Corrección de ${esc(a.nombre)}" ${edita ? '' : 'disabled'}></td>`; };
  const pintar = () => {
  const botones = [];
  if (puedeEd && estado === 'borrador') botones.push('<button type="button" class="btn" data-acc="autorizar">Autorizar sábana</button>');
@@ -2446,7 +2448,7 @@ async function cargarSabana(grupo, unidad){
  <p class="mut">${E.autorizada_por ? `Autorizada por ${esc(E.autorizada_por)} el ${esc(fh(E.autorizada_en))}. ` : ''}${E.cerrada_por ? `Vo. Bo. de ${esc(E.cerrada_por)} el ${esc(fh(E.cerrada_en))}. ` : ''}${ncorr()} nota(s) corregida(s). Las boletas y el envío por correo de esta unidad se habilitan solo con el Vo. Bo. de dirección. Inglés (L-3) y Average se recalculan solos con las notas corregidas.</p>
  ${uAbierta && estado === 'borrador' ? '<p class="aviso">La unidad sigue abierta. Ciérrala en el módulo Unidades antes de autorizar la sábana.</p>' : ''}
  ${estado === 'cerrada' ? `<p class="aviso">${esDir ? 'La sábana está cerrada. Para corregir una nota, reábrela con un motivo.' : 'La sábana está cerrada con el Vo. Bo. de dirección. Para corregir una nota, pide a dirección que la reabra.'}</p>` : ''}
- <label class="chk"><input type="checkbox" id="sbbaj" ${soloBajas ? 'checked' : ''}> Mostrar solo notas menores a 70</label></div>
+ <label class="chk"><input type="checkbox" id="sbbaj" ${soloBajas ? 'checked' : ''}> Mostrar solo notas menores a 70 (en letras, C y D)</label></div>
  <div class="panel no-print"><h3>${esc(grupo.nom)}, ${esc(grupo.grado.etiquetas_periodo[unidad - 1])}</h3><div class="scroll"><table class="dgt sab"><thead><tr><th>No.</th><th>Nombre completo</th>${cursos.map(a => `<th class="vt"><span>${esc(a.nombre)}</span></th>`).join('')}</tr></thead><tbody>
  ${filas.map(({i, a}, n) => `<tr><td class="no">${n + 1}</td><td class="nm">${esc(a.apellidos)}, ${esc(a.nombres)}</td>${cursos.map(c => celda(i.id, c)).join('')}</tr>`).join('')}</tbody></table></div></div>
  <div class="panel no-print"><details id="sbhist"><summary><b>Registro de cambios</b></summary><div id="sbhc"></div></details></div>`;
@@ -2463,15 +2465,18 @@ async function cargarSabana(grupo, unidad){
  toast('Listo.', 'ok'); cargarSabana(grupo, unidad);
  });
  T.querySelectorAll('input.scor').forEach(inp => inp.onchange = async () => {
- const raw = inp.value.trim().replace(',', '.');
+ const lit = !!esLit[+inp.dataset.a];
+ let raw = inp.value.trim().replace(',', '.'); if (lit) raw = raw.toUpperCase();
  if (raw === inp.dataset.o) return;
- if (raw !== '' && (!/^\d{1,3}(\.\d{1,2})?$/.test(raw) || +raw > 100)){ inp.classList.add('malo'); return toast('Escribe un número entre 0 y 100.', 'mal'); }
+ if (raw !== '' && lit && !/^[A-D]$/.test(raw)){ inp.classList.add('malo'); return toast('En este curso la nota es una letra: A, B, C o D.', 'mal'); }
+ if (raw !== '' && !lit && (!/^\d{1,3}(\.\d{1,2})?$/.test(raw) || +raw > 100)){ inp.classList.add('malo'); return toast('Escribe un número entre 0 y 100.', 'mal'); }
+ inp.value = raw;
  let motivo = '';
  if (raw !== ''){ const m = prompt('Motivo del cambio (opcional). Queda en el registro.', _motivoSab); if (m === null){ inp.value = inp.dataset.o; return; } motivo = m; _motivoSab = m; }
- const {error} = await sb.rpc('sabana_corregir', {p_inscripcion:inp.dataset.i, p_asignatura:+inp.dataset.a, p_unidad:unidad, p_valor:raw === '' ? null : +raw, p_motivo:motivo});
+ const {error} = await sb.rpc('sabana_corregir', {p_inscripcion:inp.dataset.i, p_asignatura:+inp.dataset.a, p_unidad:unidad, p_valor:raw === '' ? null : raw, p_motivo:motivo});
  if (error){ inp.classList.add('malo'); return toast(traducir(error), 'mal'); }
  inp.classList.remove('malo'); inp.dataset.o = raw;
- const k = inp.dataset.i + ':' + inp.dataset.a; D[k] = D[k] || {nota:null, corregida:null}; D[k].corregida = raw === '' ? null : +raw;
+ const k = inp.dataset.i + ':' + inp.dataset.a; D[k] = D[k] || {nota:null, corregida:null}; D[k].corregida = raw === '' ? null : (lit ? raw : +raw);
  inp.className = 'scor ' + COL(D[k].corregida);
  });
  const H = $('#sbhist'); let cargado = false;
@@ -2483,8 +2488,8 @@ async function cargarSabana(grupo, unidad){
  };
  const imprimir = () => {
  const hoy = new Date().toLocaleDateString('es-GT');
- const cuerpo = filas.map(({i, a}, n) => `<tr><td>${n + 1}</td><td class="nm">${esc(a.apellidos)}, ${esc(a.nombres)}</td>${cursos.map(c => { const d = D[i.id + ':' + c.id] || {}, n1 = d.nota, c1 = d.corregida, ver = !soloBajas || (n1 != null && n1 < 70) || c1 != null; return `<td class="sc"><span class="sn ${COL(n1)}">${ver && n1 != null ? Math.round(n1) : ''}</span><span class="sk ${COL(c1)}">${c1 == null ? '' : Math.round(c1 * 100) / 100}</span></td>`; }).join('')}</tr>`).join('');
- imprimirOficio(`<div class="hoja-of"><div class="rh"><div><h3>Colegio Bilingüe Campo Real</h3><p><b>Sábana de notas</b> · ${esc(grupo.nom)} · ${esc(grupo.grado.etiquetas_periodo[unidad - 1])} · Año escolar ${esc(anio.nombre)}</p><p>Estado: ${esc(TXT[estado])} · Fecha: ${esc(hoy)}</p></div><img src="${esc(CONFIG.LOGO)}" alt="" onerror="this.remove()"></div>
+ const cuerpo = filas.map(({i, a}, n) => `<tr><td>${n + 1}</td><td class="nm">${esc(a.apellidos)}, ${esc(a.nombres)}</td>${cursos.map(c => { const d = D[i.id + ':' + c.id] || {}, n1 = d.nota, c1 = d.corregida, ver = !soloBajas || bajo(n1) || c1 != null; return `<td class="sc"><span class="sn ${COL(n1)}">${ver ? mostrarV(n1) : ''}</span><span class="sk ${COL(c1)}">${mostrarV(c1)}</span></td>`; }).join('')}</tr>`).join('');
+ imprimirOficio(`<div class="hoja-of"><div class="rh"><div><h3>Colegio Bilingüe Campo Real</h3><p><b>Sábana de notas</b> · ${esc(grupo.nom)} · ${esc(grupo.grado.etiquetas_periodo[unidad - 1])} · Año escolar ${esc(anio.nombre)}</p><p>Estado: ${esc(TXT[estado])} · Fecha: ${esc(hoy)}</p></div><img src="${grupo.nido ? 'logo-nido.png' : esc(CONFIG.LOGO)}" alt="" onerror="this.remove()"></div>
  <table class="dgt"><thead><tr><th>No.</th><th>Nombre completo</th>${cursos.map(a => `<th class="vt"><span>${esc(a.nombre)}</span></th>`).join('')}</tr></thead><tbody>${cuerpo}</tbody></table></div>`);
  };
  pintar();
