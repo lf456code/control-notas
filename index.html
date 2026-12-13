@@ -400,6 +400,8 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.45)}
 .boleta.sv{position:relative;filter:grayscale(1);opacity:.8}
 .boleta.sv::after{content:"INSOLVENTE\A SOLO VISTA";white-space:pre;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:900 4.4rem/1.1 Figtree,Arial,sans-serif;color:rgba(70,70,70,.28);transform:rotate(-28deg);pointer-events:none;z-index:5}
 @media print{.boleta.sv{display:none!important}}
+.pmac{text-align:center}.pmac input.pmak{width:1.3rem;height:1.3rem;accent-color:#135051;cursor:pointer}
+.nota.pma::placeholder{color:#135051;opacity:1}
 </style>
 </head>
 <body>
@@ -600,7 +602,7 @@ async function entrar(user){
 function vistaApp(){
  const verCampana = [...DIR, 'subcoordinador'].includes(perfil.rol);
  const mods = MODULOS.filter(m => m.r.includes(perfil.rol) && (perfil.rol === 'administrador' || (perfil.permisos || {})[m.id] !== 'ninguno') && (m.id !== 'boletas' || perfil.rol !== 'docente' || (perfil.boletasEnc || []).length));
- $('#app').innerHTML = `<header class="top"><img class="logo hlogo" src="logo-encabezado.png" alt="" onerror="logoFalla(this)"><div class="tit"><b>${esc(CONFIG.COLEGIO)}</b><small>Control de notas${anio ? ', año ' + esc(anio.nombre) : ''} · versión 12-dic-G</small></div>
+ $('#app').innerHTML = `<header class="top"><img class="logo hlogo" src="logo-encabezado.png" alt="" onerror="logoFalla(this)"><div class="tit"><b>${esc(CONFIG.COLEGIO)}</b><small>Control de notas${anio ? ', año ' + esc(anio.nombre) : ''} · versión 13-dic-H</small></div>
  <div class="user"><span>${esc(perfil.nombres)} ${esc(perfil.apellidos)}</span><em>${ROLES[perfil.rol]}</em>${verCampana ? '<button class="btn sec campana" id="campana" type="button" aria-label="Notificaciones" title="Notificaciones">' + ico('campana') + '<span class="globo" id="gcamp" hidden>0</span></button>' : ''}<button class="btn sec" id="out" aria-label="Salir" title="Salir">${ico('salir')}</button></div></header>
  <div class="mbar no-print"><button type="button" id="menubtn" aria-label="Abrir menú" aria-expanded="false">${ico('hamb')}Menú</button><span id="modact"></span></div>
  <div class="nav-fondo no-print" id="navfondo"></div>
@@ -688,13 +690,15 @@ async function cargarTabla(grupo, asig, unidad){
  if (e1){ T.innerHTML = `<p class="err">${esc(traducir(e1))}</p>`; return; }
  if (!ins.length){ T.innerHTML = `<div class="panel"><p><b>${esc(grupo.nom)}</b> todavía no tiene alumnos inscritos en el año ${esc(anio.nombre)}. Si ya subiste el Excel de alumnos, revisa que incluya este grado y esta sección.</p></div>`; return; }
  const ids = ins.map(i => i.id);
- const [al, ev, pm, es, nv] = await Promise.all([
+ const [al, ev, pm, es, nv, am] = await Promise.all([
  sb.from('alumnos').select('id,clave,nombres,apellidos').in('id', ins.map(i => i.alumno_id)),
  sb.from('evaluaciones').select('*').eq('grupo_id', grupo.id).eq('asignatura_id', asig.id).eq('unidad', unidad),
  sb.from('pma').select('inscripcion_id,puntos').eq('asignatura_id', asig.id).eq('unidad', unidad).in('inscripcion_id', ids),
  sb.from('unidades_estado').select('abierta').eq('anio_id', anio.id).eq('grado_id', grupo.grado_id).eq('unidad', unidad).maybeSingle(),
- sb.from('niveles').select('*').eq('id', grupo.grado.nivel_id).maybeSingle()
+ sb.from('niveles').select('*').eq('id', grupo.grado.nivel_id).maybeSingle(),
+ sb.from('ajustes_sistema').select('valor').eq('clave', 'pma_modo').maybeSingle()
  ]);
+ const pmaModo = !am.error && am.data ? am.data.valor : 'nota';
  const fallo = [al, ev, pm, es, nv].find(r => r.error);
  if (fallo){ T.innerHTML = `<p class="err">${esc(traducir(fallo.error))}</p>`; return; }
  if (!nv.data){ T.innerHTML = '<div class="panel"><p class="aviso">Este grado no tiene nivel asignado. Avisa al administrador.</p></div>'; return; }
@@ -715,8 +719,8 @@ async function cargarTabla(grupo, asig, unidad){
  ${bloqueada ? '' : `<div class="barra">${niv.peso_cortos > 0 ? '<button class="btn sec" data-t="corto">+ Corto</button>' : ''}<button class="btn sec" data-t="actividad">+ Actividad</button>${evs.some(e => e.tipo === 'examen') ? '' : '<button class="btn sec" data-t="examen">+ Examen</button>'}</div>`}
  <div class="barra"><button type="button" class="btn sec" id="rimp">${ico('imprimir')}Imprimir registro (oficio)</button></div>
  ${evs.length ? '' : '<p class="aviso">Aún no hay columnas. Agrégalas con los botones y escribe las notas; el total se calcula solo.</p>'}
- <div class="scroll"><table class="n"><thead><tr><th>No.</th><th>Alumno</th>${evs.map(e => `<th class="ev" data-e="${e.id}" tabindex="0" aria-label="${esc(nombreEv(e))}">${abrEv(e)}<small>/${+e.valor_maximo}</small>${dir && e.tipo !== 'examen' ? `<button type="button" class="deleva" data-del="${e.id}" title="Eliminar esta columna" aria-label="Eliminar ${esc(nombreEv(e))}">${ico('papelera')}</button>` : ''}</th>`).join('')}<th>Zona<small>/40</small></th><th>PMA<small>/${niv.pma_max}</small></th><th>Total<small>/100</small></th></tr></thead><tbody>
- ${filas.map(({i, a}, n) => `<tr data-i="${i.id}"><td>${n + 1}</td><td>${esc(a.apellidos)}, ${esc(a.nombres)}</td>${evs.map(e => { const v = C[e.id + ':' + i.id] ?? ''; return `<td class="ci"><input class="nota" data-e="${e.id}" data-i="${i.id}" data-o="${v}" value="${v}" inputmode="decimal" aria-label="${esc(nombreEv(e))}, ${esc(a.nombres)} ${esc(a.apellidos)}" ${dis}></td>`; }).join('')}<td class="z">0</td><td class="ci"><input class="nota pma" data-i="${i.id}" data-o="${P[i.id] ?? ''}" value="${P[i.id] ?? ''}" inputmode="decimal" aria-label="PMA, ${esc(a.nombres)} ${esc(a.apellidos)}" ${dis}></td><td class="t">0</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="scroll"><table class="n"><thead><tr><th>No.</th><th>Alumno</th>${evs.map(e => `<th class="ev" data-e="${e.id}" tabindex="0" aria-label="${esc(nombreEv(e))}">${abrEv(e)}<small>/${+e.valor_maximo}</small>${dir && e.tipo !== 'examen' ? `<button type="button" class="deleva" data-del="${e.id}" title="Eliminar esta columna" aria-label="Eliminar ${esc(nombreEv(e))}">${ico('papelera')}</button>` : ''}</th>`).join('')}<th>Zona<small>/40</small></th><th>PMA<small>${pmaModo === 'marca' ? '✓' : '/' + niv.pma_max}</small></th><th>Total<small>/100</small></th></tr></thead><tbody>
+ ${filas.map(({i, a}, n) => `<tr data-i="${i.id}"><td>${n + 1}</td><td>${esc(a.apellidos)}, ${esc(a.nombres)}</td>${evs.map(e => { const v = C[e.id + ':' + i.id] ?? ''; return `<td class="ci"><input class="nota" data-e="${e.id}" data-i="${i.id}" data-o="${v}" value="${v}" inputmode="decimal" aria-label="${esc(nombreEv(e))}, ${esc(a.nombres)} ${esc(a.apellidos)}" ${dis}></td>`; }).join('')}<td class="z">0</td>${pmaModo === 'marca' ? `<td class="ci pmac"><input type="checkbox" class="pmak" data-i="${i.id}" ${P[i.id] !== undefined ? 'checked' : ''} aria-label="Solicitó PMA, ${esc(a.nombres)} ${esc(a.apellidos)}" title="${P[i.id] > 0 ? 'Tiene ' + P[i.id] + ' puntos de PMA' : 'Marca si el alumno solicitó PMA'}" ${dis}></td>` : `<td class="ci"><input class="nota pma" data-i="${i.id}" data-o="${P[i.id] ? P[i.id] : ''}" value="${P[i.id] ? P[i.id] : ''}" ${P[i.id] === 0 ? 'placeholder="✓" title="Solicitó PMA: escribe los puntos"' : ''} inputmode="decimal" aria-label="PMA, ${esc(a.nombres)} ${esc(a.apellidos)}" ${dis}></td>`}<td class="t">0</td></tr>`).join('')}</tbody></table></div></div>
  <div class="panel"><h3>Estadística</h3><div class="scroll"><table class="est"><thead><tr>${rangos.map(r => `<th>${r}</th>`).join('')}</tr></thead><tbody><tr>${rangos.map((r, k) => `<td id="e${k}">0</td>`).join('')}</tr></tbody></table></div></div>`;
 
  const refrescar = async () => {
@@ -748,6 +752,19 @@ async function cargarTabla(grupo, asig, unidad){
  el.onchange = () => guardar(el, +e.valor_maximo, `Escribe un número entre 0 y ${+e.valor_maximo}.`,
  v => sb.from('calificaciones').upsert({evaluacion_id:e.id, inscripcion_id:i, valor:v}),
  () => sb.from('calificaciones').delete().eq('evaluacion_id', e.id).eq('inscripcion_id', i));
+ });
+ T.querySelectorAll('input.pmak').forEach(el => el.onchange = async () => {
+ const i = el.dataset.i; let r;
+ if (el.checked) r = await sb.from('pma').upsert({inscripcion_id:i, asignatura_id:asig.id, unidad, puntos:0}, {onConflict:'inscripcion_id,asignatura_id,unidad', ignoreDuplicates:true});
+ else {
+ if (P[i] > 0 && !confirm(`Este alumno tiene ${P[i]} puntos de PMA. ¿Quitar el PMA?`)){ el.checked = true; return; }
+ r = await sb.from('pma').delete().eq('inscripcion_id', i).eq('asignatura_id', asig.id).eq('unidad', unidad).select();
+ if (!r.error && !r.data.length) r.error = {message:'row-level security'};
+ if (!r.error) delete P[i];
+ }
+ if (r.error){ el.checked = !el.checked; return toast(traducir(r.error), 'mal'); }
+ if (el.checked) P[i] = P[i] ?? 0;
+ refrescar();
  });
  T.querySelectorAll('input.pma').forEach(el => {
  const i = el.dataset.i;
@@ -794,10 +811,10 @@ async function cargarTabla(grupo, asig, unidad){
  const col = v => { const x = parseFloat(v); return isNaN(x) ? '' : x < 60 ? ' class="r"' : ' class="v"'; };
  const cuerpo = filas.map(({i, a}, n) => { const tr = rows.find(r => r.dataset.i === i.id); if (!tr) return '';
  const t = tr.querySelector('.t').textContent;
- return `<tr><td>${n + 1}</td><td class="nm">${esc(a.apellidos)}, ${esc(a.nombres)}</td>${evs.map(e => `<td>${esc(tr.querySelector('input[data-e="' + e.id + '"]').value)}</td>`).join('')}<td>${esc(tr.querySelector('.z').textContent)}</td><td>${esc(tr.querySelector('input.pma').value)}</td><td${col(t)}>${esc(t)}</td></tr>`; }).join('');
+ return `<tr><td>${n + 1}</td><td class="nm">${esc(a.apellidos)}, ${esc(a.nombres)}</td>${evs.map(e => `<td>${esc(tr.querySelector('input[data-e="' + e.id + '"]').value)}</td>`).join('')}<td>${esc(tr.querySelector('.z').textContent)}</td><td>${tr.querySelector('input.pma') ? esc(tr.querySelector('input.pma').value) : (tr.querySelector('input.pmak') && tr.querySelector('input.pmak').checked ? '✓' : '')}</td><td${col(t)}>${esc(t)}</td></tr>`; }).join('');
  const leyenda = evs.map(e => `<p><b>${abrEv(e)}</b> (sobre ${+e.valor_maximo}): ${e.descripcion ? esc(e.descripcion) : 'Sin descripción'}${e.fecha_asignada ? ' · Asignada: ' + fechaCorta(e.fecha_asignada) : ''}${e.fecha_entrega ? ' · Entrega: ' + fechaCorta(e.fecha_entrega) : ''}</p>`).join('');
  imprimirOficio(`<div class="hoja-of"><div class="rh"><div><h3>Colegio Bilingüe Campo Real</h3><p><b>Registro de notas</b> · ${esc(asig.nombre)}</p><p>${esc(grupo.nom)} · ${esc(grupo.grado.etiquetas_periodo[unidad - 1])} · Año escolar ${esc(anio.nombre)}</p><p>Impreso por: ${esc(perfil.nombres)} ${esc(perfil.apellidos)} · Fecha: ${esc(hoy)}</p></div>${logoImp(niv.nombre && /preprimaria/i.test(niv.nombre))}</div>
- <table><thead><tr><th>No.</th><th>Alumno</th>${evs.map(e => `<th>${abrEv(e)}<br><small>/${+e.valor_maximo}</small></th>`).join('')}<th>Zona<br><small>/40</small></th><th>PMA<br><small>/${niv.pma_max}</small></th><th>Total<br><small>/100</small></th></tr></thead><tbody>${cuerpo}</tbody></table>
+ <table><thead><tr><th>No.</th><th>Alumno</th>${evs.map(e => `<th>${abrEv(e)}<br><small>/${+e.valor_maximo}</small></th>`).join('')}<th>Zona<br><small>/40</small></th><th>PMA<br><small>${pmaModo === 'marca' ? '✓' : '/' + niv.pma_max}</small></th><th>Total<br><small>/100</small></th></tr></thead><tbody>${cuerpo}</tbody></table>
  <div class="leyenda">${leyenda || '<p>Sin cortos ni actividades.</p>'}</div></div>`);
  };
  refrescar();
@@ -885,6 +902,8 @@ async function vistaUnidades(){
  ]);
  const fallo = [g, u].find(r => r.error);
  if (fallo){ M.innerHTML = `<p class="err">${esc(traducir(fallo.error))}</p>`; return; }
+ let pmaModo = null;
+ if (perfil.rol === 'administrador'){ const pm0 = await sb.from('ajustes_sistema').select('valor').eq('clave', 'pma_modo').maybeSingle(); pmaModo = pm0.error ? null : (pm0.data ? pm0.data.valor : 'marca'); }
  const est = Object.fromEntries(u.data.map(x => [x.grado_id + ':' + x.unidad, x.abierta]));
  const mios = perfil.rol === 'coordinador' && perfil.grados_ids && perfil.grados_ids.length;
  if (mios) g.data = g.data.filter(x => perfil.grados_ids.includes(x.id));
@@ -902,7 +921,13 @@ async function vistaUnidades(){
  ${U.map(k => `<tr><td><b>Unidad ${k}</b></td><td>${g.data.filter(x => cerr(x.id, k)).length} de ${N} cerrados</td><td>${botonUni(k)}</td></tr>`).join('')}</tbody></table></div>`
  : `<div class="scroll"><table><thead><tr><th>Grado</th>${U.map(k => `<th>Unidad ${k}</th>`).join('')}</tr></thead><tbody>
  ${g.data.map(x => `<tr><td>${esc(x.nombre)}</td>${U.map(k => { const ab = !cerr(x.id, k); return `<td><button class="tag ${ab ? 'ok' : 'mal'}" style="border:0;cursor:pointer" data-g="${x.id}" data-k="${k}" data-a="${ab ? 0 : 1}" title="Clic para ${ab ? 'cerrar' : 'abrir'}">${ab ? 'Abierta' : 'Cerrada'}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
- M.innerHTML = `<div class="panel"><h2>Abrir y cerrar unidades</h2><p class="mut">Con la unidad abierta, los maestros capturan y corrigen notas. Al cerrarla, solo la dirección puede cambiarlas. Las boletas las envían coordinación y subcoordinación con la unidad cerrada.</p>${modo('u', _modoUni)}${cuerpo1}</div>`;
+ M.innerHTML = `<div class="panel"><h2>Abrir y cerrar unidades</h2><p class="mut">Con la unidad abierta, los maestros capturan y corrigen notas. Al cerrarla, solo la dirección puede cambiarlas. Las boletas las envían coordinación y subcoordinación con la unidad cerrada.</p>${modo('u', _modoUni)}${cuerpo1}</div>${perfil.rol !== 'administrador' ? '' : `<div class="panel"><h2>PMA (Plan de Mejoramiento Académico)</h2>${pmaModo === null ? '<p class="aviso">Falta ejecutar el script 27_pma_modo.sql en Supabase.</p>' : `<p class="mut">Define cómo se maneja el PMA en todo el sitio. <b>Solo marca:</b> el maestro marca con una palomita a quien lo solicitó y cambia la nota de la actividad. <b>Con nota:</b> aparece la casilla para escribir los puntos del PMA (hasta el máximo del nivel) y se suman al total.</p><div class="barra"><button type="button" class="btn ${pmaModo === 'marca' ? '' : 'sec'}" data-pma="marca">Solo marca ✓</button><button type="button" class="btn ${pmaModo === 'nota' ? '' : 'sec'}" data-pma="nota">Con nota</button></div>`}</div>`}`;
+ M.querySelectorAll('button[data-pma]').forEach(b => b.onclick = async () => {
+ if (b.dataset.pma === pmaModo) return;
+ const {error} = await sb.from('ajustes_sistema').upsert({clave:'pma_modo', valor:b.dataset.pma});
+ if (error) return toast(traducir(error), 'mal');
+ pmaModo = b.dataset.pma; toast(pmaModo === 'marca' ? 'PMA: solo marca.' : 'PMA: con nota.', 'ok'); pintar();
+ });
  M.querySelectorAll('button[data-modo]').forEach(b => b.onclick = () => { _modoUni = b.dataset.modo.split(':')[1]; pintar(); });
  M.querySelectorAll('button[data-k]').forEach(b => b.onclick = async () => {
  const k = +b.dataset.k, abrir = b.dataset.a === '1', todos = b.dataset.g === undefined;
