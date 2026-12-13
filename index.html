@@ -362,12 +362,20 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.45)}
 .dgt th.vt span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;padding:.3rem 0;font-size:.78rem;font-weight:600}
 .dgt td.nm{white-space:nowrap;padding:.2rem .5rem;text-align:left;min-width:13rem}
 .dgt td.no{text-align:center;width:2rem;padding:.2rem}
-.dgt td.sc{position:relative;width:2.9rem;min-width:2.9rem;height:2.5rem;background:linear-gradient(to top right,transparent calc(50% - .6px),#b07070 50%,transparent calc(50% + .6px))}
-.dgt .sn{position:absolute;top:.12rem;right:.3rem;font-weight:700;font-size:.9rem}
-.dgt .sk,.dgt input.scor{position:absolute;left:.15rem;bottom:.1rem;width:1.8rem;font-weight:700;font-size:.9rem;text-align:center}
+.dgt td.sc{position:relative;width:2.9rem;min-width:2.9rem;height:2.5rem;background:linear-gradient(to top left,transparent calc(50% - .6px),#b07070 50%,transparent calc(50% + .6px))}
+.dgt td.sc.calc{background-color:#eef3f2}
+.dgt th.vt.calc span{font-style:italic}
+.dgt .sn{position:absolute;top:.12rem;left:.3rem;font-weight:700;font-size:.9rem}
+.dgt .sk,.dgt input.scor{position:absolute;right:.15rem;bottom:.1rem;width:1.8rem;font-weight:700;font-size:.9rem;text-align:center}
 .dgt input.scor{border:1px solid #c5d3d1;border-radius:4px;background:#fff;padding:0;height:1.25rem;box-sizing:border-box}
 .dgt input.scor:disabled{background:transparent;border-color:transparent}
 .dgt .r{color:#c62828}.dgt .v{color:#1b7a3e}
+.vbs{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem}
+.vb{flex:1;min-width:15rem;border:1px solid #9fb3b1;border-radius:.5rem;padding:.6rem .8rem;display:flex;flex-direction:column;align-items:flex-start;gap:.35rem}
+.hoja-of .vbs-p{display:flex;justify-content:space-around;margin-top:.3in;font-size:9pt}
+.hoja-of .vbs-p>div{width:3.6in;text-align:center}
+.hoja-of .vbn{min-height:.22in;font-size:9pt}
+.hoja-of .firma{border-top:1px solid #333;margin-bottom:.03in}
 #regimp{display:none}
 @page oficio{size:13in 8.5in;margin:.4in}
 .hoja-of{page:oficio;font:10pt Figtree,Arial,sans-serif;color:#111}
@@ -388,6 +396,9 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.45)}
  body.pr-oficio #regimp{display:block}
  body.pr-oficio{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.boleta.sv{position:relative;filter:grayscale(1);opacity:.8}
+.boleta.sv::after{content:"INSOLVENTE\A SOLO VISTA";white-space:pre;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:900 4.4rem/1.1 Figtree,Arial,sans-serif;color:rgba(70,70,70,.28);transform:rotate(-28deg);pointer-events:none;z-index:5}
+@media print{.boleta.sv{display:none!important}}
 </style>
 </head>
 <body>
@@ -588,7 +599,7 @@ async function entrar(user){
 function vistaApp(){
  const verCampana = [...DIR, 'subcoordinador'].includes(perfil.rol);
  const mods = MODULOS.filter(m => m.r.includes(perfil.rol) && (perfil.rol === 'administrador' || (perfil.permisos || {})[m.id] !== 'ninguno') && (m.id !== 'boletas' || perfil.rol !== 'docente' || (perfil.boletasEnc || []).length));
- $('#app').innerHTML = `<header class="top"><img class="logo hlogo" src="logo-encabezado.png" alt="" onerror="logoFalla(this)"><div class="tit"><b>${esc(CONFIG.COLEGIO)}</b><small>Control de notas${anio ? ', año ' + esc(anio.nombre) : ''} · versión 12-dic-D</small></div>
+ $('#app').innerHTML = `<header class="top"><img class="logo hlogo" src="logo-encabezado.png" alt="" onerror="logoFalla(this)"><div class="tit"><b>${esc(CONFIG.COLEGIO)}</b><small>Control de notas${anio ? ', año ' + esc(anio.nombre) : ''} · versión 12-dic-F</small></div>
  <div class="user"><span>${esc(perfil.nombres)} ${esc(perfil.apellidos)}</span><em>${ROLES[perfil.rol]}</em>${verCampana ? '<button class="btn sec campana" id="campana" type="button" aria-label="Notificaciones" title="Notificaciones">' + ico('campana') + '<span class="globo" id="gcamp" hidden>0</span></button>' : ''}<button class="btn sec" id="out" aria-label="Salir" title="Salir">${ico('salir')}</button></div></header>
  <div class="mbar no-print"><button type="button" id="menubtn" aria-label="Abrir menú" aria-expanded="false">${ico('hamb')}Menú</button><span id="modact"></span></div>
  <div class="nav-fondo no-print" id="navfondo"></div>
@@ -784,7 +795,7 @@ async function cargarTabla(grupo, asig, unidad){
  const t = tr.querySelector('.t').textContent;
  return `<tr><td>${n + 1}</td><td class="nm">${esc(a.apellidos)}, ${esc(a.nombres)}</td>${evs.map(e => `<td>${esc(tr.querySelector('input[data-e="' + e.id + '"]').value)}</td>`).join('')}<td>${esc(tr.querySelector('.z').textContent)}</td><td>${esc(tr.querySelector('input.pma').value)}</td><td${col(t)}>${esc(t)}</td></tr>`; }).join('');
  const leyenda = evs.map(e => `<p><b>${abrEv(e)}</b> (sobre ${+e.valor_maximo}): ${e.descripcion ? esc(e.descripcion) : 'Sin descripción'}${e.fecha_asignada ? ' · Asignada: ' + fechaCorta(e.fecha_asignada) : ''}${e.fecha_entrega ? ' · Entrega: ' + fechaCorta(e.fecha_entrega) : ''}</p>`).join('');
- imprimirOficio(`<div class="hoja-of"><div class="rh"><div><h3>Colegio Bilingüe Campo Real</h3><p><b>Registro de notas</b> · ${esc(asig.nombre)}</p><p>${esc(grupo.nom)} · ${esc(grupo.grado.etiquetas_periodo[unidad - 1])} · Año escolar ${esc(anio.nombre)}</p><p>Impreso por: ${esc(perfil.nombres)} ${esc(perfil.apellidos)} · Fecha: ${esc(hoy)}</p></div><img src="${niv.nombre && /preprimaria/i.test(niv.nombre) ? 'logo-nido.png' : esc(CONFIG.LOGO)}" alt="" onerror="this.remove()"></div>
+ imprimirOficio(`<div class="hoja-of"><div class="rh"><div><h3>Colegio Bilingüe Campo Real</h3><p><b>Registro de notas</b> · ${esc(asig.nombre)}</p><p>${esc(grupo.nom)} · ${esc(grupo.grado.etiquetas_periodo[unidad - 1])} · Año escolar ${esc(anio.nombre)}</p><p>Impreso por: ${esc(perfil.nombres)} ${esc(perfil.apellidos)} · Fecha: ${esc(hoy)}</p></div>${logoImp(niv.nombre && /preprimaria/i.test(niv.nombre))}</div>
  <table><thead><tr><th>No.</th><th>Alumno</th>${evs.map(e => `<th>${abrEv(e)}<br><small>/${+e.valor_maximo}</small></th>`).join('')}<th>Zona<br><small>/40</small></th><th>PMA<br><small>/${niv.pma_max}</small></th><th>Total<br><small>/100</small></th></tr></thead><tbody>${cuerpo}</tbody></table>
  <div class="leyenda">${leyenda || '<p>Sin cortos ni actividades.</p>'}</div></div>`);
  };
@@ -1459,7 +1470,7 @@ function boletasUI(grupos, enc){
  .sort((x, y) => (x.a.apellidos + x.a.nombres).localeCompare(y.a.apellidos + y.a.nombres)).map((f, n) => ({...f, num:n + 1}));
  }
  L.innerHTML = `<div class="panel"><div class="barra"><button class="btn" id="btodas">${ico('ojo')}Ver las boletas de todo el grupo</button></div><div class="scroll"><table><thead><tr><th>No.</th><th>Alumno</th><th>Solvencia</th><th></th></tr></thead><tbody>
- ${filas.map(f => `<tr><td>${f.num}</td><td>${esc(f.a.apellidos)}, ${esc(f.a.nombres)}</td><td><span class="tag ${f.a.solvente ? 'ok' : 'mal'}">${f.a.solvente ? 'Solvente' : 'Insolvente'}</span></td><td><button class="btn sec" data-i="${f.i.id}" ${f.a.solvente ? '' : 'disabled'}>${ico('ojo')}Ver boleta</button></td></tr>`).join('')}</tbody></table></div></div>`;
+ ${filas.map(f => `<tr><td>${f.num}</td><td>${esc(f.a.apellidos)}, ${esc(f.a.nombres)}</td><td><span class="tag ${f.a.solvente ? 'ok' : 'mal'}">${f.a.solvente ? 'Solvente' : 'Insolvente'}</span></td><td><button class="btn sec" data-i="${f.i.id}">${ico('ojo')}${f.a.solvente ? 'Ver boleta' : 'Ver (solo vista)'}</button></td></tr>`).join('')}</tbody></table></div></div>`;
  const ue = (await sb.rpc('unidades_envio', {p_grupo:grupo.id})).data || [], P = document.createElement('div'); P.className = 'panel';
  const etq = u => esc(((grupo.grado || {}).etiquetas_periodo || [])[u - 1] || 'Unidad ' + u);
  P.innerHTML = ue.length ? `<h3>Enviar boletas por correo</h3><p class="mut">Cada familia con correo registrado recibe un enlace seguro a la boleta de su hijo. Los alumnos insolventes no reciben boleta.</p><div class="sel"><label>Unidad<select id="eu">${ue.map(u => `<option value="${u}">${etq(u)}</option>`).join('')}</select></label></div><label style="display:flex;gap:.4rem;align-items:center;margin:.5rem 0"><input type="checkbox" id="ere"> Volver a enviar a quienes ya recibieron esta unidad</label><div class="barra"><button class="btn" id="eenv">${ico('enviar')}Enviar boletas por correo</button></div><div id="eres"></div>` : '<p class="mut">El envío por correo se activa cuando se cierra una unidad del grado.</p>';
@@ -1493,17 +1504,17 @@ function boletasUI(grupos, enc){
  if (enc) (com.data || []).forEach(c => { txt[c.comentario_en_id] = c.texto_en; txt[c.observacion_es_id] = c.texto_es; });
  for (let k = 0; k < lista.length; k += 6) nb.push(...await Promise.all(lista.slice(k, k + 6).map(f => sb.rpc('boleta_notas', {p_inscripcion:f.i.id}))));
  nb.forEach(r => { if (!r.error && r.data) r.data = r.data.map(x => ({...x, u1:ce.includes(1) ? x.u1 : null, u2:ce.includes(2) ? x.u2 : null, u3:ce.includes(3) ? x.u3 : null, u4:ce.includes(4) ? x.u4 : null})); });
- B.innerHTML = `<div class="barra no-print"><button class="btn" id="bimp">${ico('imprimir')}Imprimir o guardar como PDF</button></div>${aviso ? `<p class="aviso no-print">${esc(aviso)}</p>` : ''}`
- + lista.map((f, n) => boletaHtml(f, nb[n], grupo, (ina.data || []).filter(soloCerradas), (com.data || []).filter(soloCerradas), txt)).join('');
+ const soloVista = lista.length > 0 && lista.every(f => !f.a.solvente);
+ B.innerHTML = `<div class="barra no-print"><button class="btn" id="bimp" ${soloVista ? 'disabled title="Los alumnos insolventes no se pueden imprimir"' : ''}>${ico('imprimir')}Imprimir o guardar como PDF</button></div>${aviso ? `<p class="aviso no-print">${esc(aviso)}</p>` : ''}`
+ + lista.map((f, n) => { const h = boletaHtml(f, nb[n], grupo, (ina.data || []).filter(soloCerradas), (com.data || []).filter(soloCerradas), txt); return f.a.solvente ? h : h.replace('class="boleta ', 'class="boleta sv '); }).join('');
  ajustarBoletas();
- $('#bimp').onclick = () => { ajustarBoletas(); window.print(); };
+ $('#bimp').onclick = () => { if (soloVista) return toast('Los alumnos insolventes solo se pueden ver: no se imprimen ni se envían.', 'mal'); ajustarBoletas(); window.print(); };
  B.scrollIntoView();
  };
- L.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => mostrar(filas.filter(f => f.i.id === b.dataset.i)));
+ L.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => { const l = filas.filter(f => f.i.id === b.dataset.i); mostrar(l, l.length && !l[0].a.solvente ? 'Este alumno está insolvente: su boleta se muestra solo para verla. No se puede imprimir ni enviar.' : ''); });
  $('#btodas').onclick = () => {
- const ok = filas.filter(f => f.a.solvente), n = filas.length - ok.length;
- if (!ok.length) return toast('Ningún alumno de este grupo está solvente.', 'mal');
- mostrar(ok, n ? `No se incluyen ${n} alumno(s) insolvente(s).` : '');
+ const n = filas.filter(f => !f.a.solvente).length;
+ mostrar(filas, n ? `${n} alumno(s) insolvente(s) aparecen en gris, solo para verlos: no se imprimen ni se envían.` : '');
  };
  };
  $('#bg').onchange = cargar; cargar();
@@ -2306,6 +2317,7 @@ async function vistaListados(){
 }
 
 /* ---------- Ayudas nuevas (12-dic) ---------- */
+const logoImp = nido => `<img src="${nido ? 'logo-nido.png' : esc(CONFIG.LOGO)}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='logo-encabezado.png'}else{this.remove()}">`;
 const hoyISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const fechaCorta = v => { if (!v) return ''; const [a, m, d] = String(v).slice(0, 10).split('-'); return `${d}/${m}/${a}`; };
 
@@ -2314,7 +2326,9 @@ function imprimirOficio(html){
  if (!R){ R = document.createElement('div'); R.id = 'regimp'; main.appendChild(R); }
  R.innerHTML = html; document.body.classList.add('pr-oficio');
  const fin = () => { document.body.classList.remove('pr-oficio'); R.innerHTML = ''; window.removeEventListener('afterprint', fin); };
- window.addEventListener('afterprint', fin); setTimeout(() => window.print(), 60);
+ window.addEventListener('afterprint', fin);
+ const esperar = [...R.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { let n = 0; im.addEventListener('load', r); im.addEventListener('error', () => { if (++n >= 2) r(); }); }));
+ Promise.race([Promise.all(esperar), new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(() => window.print(), 80));
 }
 
 function globo(el, html){
@@ -2413,18 +2427,20 @@ async function cargarSabana(grupo, unidad){
  const {data:ins, error:e1} = await sb.from('inscripciones').select('id,alumno_id').eq('grupo_id', grupo.id);
  if (e1){ T.innerHTML = `<p class="err">${esc(traducir(e1))}</p>`; return; }
  if (!ins.length){ T.innerHTML = `<div class="panel"><p><b>${esc(grupo.nom)}</b> todavía no tiene alumnos inscritos.</p></div>`; return; }
- const [al, asg, dat, est, ue] = await Promise.all([
+ const [al, asg, dat, est, ue, cal] = await Promise.all([
  sb.from('alumnos').select('id,nombres,apellidos').in('id', ins.map(i => i.alumno_id)),
- sb.from('asignaturas').select('id,nombre,orden,escala').eq('grado_id', grupo.grado_id).eq('activa', true).eq('es_calculada', false).order('orden'),
+ sb.from('asignaturas').select('id,nombre,orden,escala,es_calculada').eq('grado_id', grupo.grado_id).eq('activa', true).order('orden'),
  sb.rpc('sabana_datos', {p_grupo:grupo.id, p_unidad:unidad}),
  sb.rpc('sabana_estados', {p_grupo:grupo.id}),
- sb.from('unidades_estado').select('abierta').eq('anio_id', anio.id).eq('grado_id', grupo.grado_id).eq('unidad', unidad).maybeSingle()
+ sb.from('unidades_estado').select('abierta').eq('anio_id', anio.id).eq('grado_id', grupo.grado_id).eq('unidad', unidad).maybeSingle(),
+ sb.rpc('sabana_calculadas', {p_grupo:grupo.id, p_unidad:unidad})
  ]);
  const fallo = [al, asg, dat, est, ue].find(r => r.error);
  if (fallo){ T.innerHTML = `<p class="err">${esc(traducir(fallo.error))}</p>`; return; }
  const cursos = asg.data, esLit = Object.fromEntries(cursos.map(a => [a.id, String(a.escala) === 'literal']));
  const ali = Object.fromEntries(al.data.map(a => [a.id, a]));
  const filas = ins.map(i => ({i, a:ali[i.alumno_id]})).filter(f => f.a).sort((x, y) => (x.a.apellidos + x.a.nombres).localeCompare(y.a.apellidos + y.a.nombres));
+ const DC = {}; (cal.error ? [] : cal.data).forEach(r => { DC[r.inscripcion_id + ':' + r.asignatura_id] = {o:r.original, e:r.efectiva}; });
  const D = {}; dat.data.forEach(r => { D[r.inscripcion_id + ':' + r.asignatura_id] = {nota:r.nota != null ? +r.nota : (r.nota_lit || null), corregida:r.corregida != null ? +r.corregida : (r.corregida_lit || null)}; });
  const E = est.data.find(x => +x.unidad === unidad) || {estado:'borrador'}, estado = E.estado, uAbierta = !(ue.data && ue.data.abierta === false);
  const esDir = ['administrador', 'director'].includes(perfil.rol), puedeEd = (esDir || perfil.rol === 'coordinador') && (perfil.permisos || {}).sabana !== 'lectura';
@@ -2436,7 +2452,10 @@ async function cargarSabana(grupo, unidad){
  const fh = v => v ? new Date(v).toLocaleString('es-GT', {dateStyle:'short', timeStyle:'short'}) : '';
  let soloBajas = false;
  const ncorr = () => Object.values(D).filter(d => d.corregida != null).length;
- const celda = (iid, a) => { const d = D[iid + ':' + a.id] || {}, n = d.nota, c = d.corregida, ver = !soloBajas || bajo(n) || c != null;
+ const celdaCalc = (iid, a) => { const k = DC[iid + ':' + a.id] || {}, o = k.o ?? null, e = k.e ?? null, dif = e != null && e !== o, ver = !soloBajas || bajo(o) || dif;
+ return { top:`<span class="sn ${COL(o)}">${ver && o != null ? o : ''}</span>`, bot:`<span class="sk ${COL(e)}">${dif ? e : ''}</span>` }; };
+ const celda = (iid, a) => { if (a.es_calculada){ const x = celdaCalc(iid, a); return `<td class="sc calc" title="Se calcula sola">${x.top}${x.bot}</td>`; }
+ const d = D[iid + ':' + a.id] || {}, n = d.nota, c = d.corregida, ver = !soloBajas || bajo(n) || c != null;
  return `<td class="sc"><span class="sn ${COL(n)}">${ver ? mostrarV(n) : ''}</span><input class="scor ${COL(c)}" data-i="${iid}" data-a="${a.id}" data-o="${mostrarV(c)}" value="${mostrarV(c)}" ${esLit[a.id] ? 'maxlength="1" inputmode="text"' : 'inputmode="decimal"'} aria-label="Corrección de ${esc(a.nombre)}" ${edita ? '' : 'disabled'}></td>`; };
  const pintar = () => {
  const botones = [];
@@ -2444,13 +2463,15 @@ async function cargarSabana(grupo, unidad){
  if (puedeEd && estado === 'autorizada') botones.push('<button type="button" class="btn sec" data-acc="devolver">Devolver a borrador</button>');
  if (esDir && estado === 'autorizada') botones.push('<button type="button" class="btn" data-acc="cerrar">Dar Vo. Bo. de dirección</button>');
  if (esDir && estado === 'cerrada') botones.push('<button type="button" class="btn sec" data-acc="reabrir">Reabrir con motivo</button>');
- T.innerHTML = `<div class="panel no-print"><div class="barra"><span class="tag ${estado === 'cerrada' ? 'ok' : estado === 'autorizada' ? 'par' : 'mal'}">${TXT[estado]}</span>${botones.join('')}<button type="button" class="btn sec" id="sbimp">${ico('imprimir')}Imprimir sábana (oficio)</button></div>
- <p class="mut">${E.autorizada_por ? `Autorizada por ${esc(E.autorizada_por)} el ${esc(fh(E.autorizada_en))}. ` : ''}${E.cerrada_por ? `Vo. Bo. de ${esc(E.cerrada_por)} el ${esc(fh(E.cerrada_en))}. ` : ''}${ncorr()} nota(s) corregida(s). Las boletas y el envío por correo de esta unidad se habilitan solo con el Vo. Bo. de dirección. Inglés (L-3) y Average se recalculan solos con las notas corregidas.</p>
+ const bt = (acc, txt, pri) => `<button type="button" class="btn${pri ? '' : ' sec'}" data-acc="${acc}">${txt}</button>`;
+ const pieVB = `<div class="vbs"><div class="vb"><b>Coordinación</b><span>${E.autorizada_por ? 'Autorizada por ' + esc(E.autorizada_por) + ' · ' + esc(fh(E.autorizada_en)) : 'Pendiente de autorizar'}</span>${puedeEd && estado === 'borrador' ? bt('autorizar', 'Autorizar sábana', true) : ''}${puedeEd && estado === 'autorizada' ? bt('devolver', 'Devolver a borrador', false) : ''}</div><div class="vb"><b>Vo. Bo. de dirección</b><span>${E.cerrada_por ? esc(E.cerrada_por) + ' · ' + esc(fh(E.cerrada_en)) : 'Pendiente'}</span>${esDir && estado === 'autorizada' ? bt('cerrar', 'Dar Vo. Bo. de dirección', true) : ''}${esDir && estado === 'cerrada' ? bt('reabrir', 'Reabrir con motivo', false) : ''}</div></div>`;
+ T.innerHTML = `<div class="panel no-print"><div class="barra"><span class="tag ${estado === 'cerrada' ? 'ok' : estado === 'autorizada' ? 'par' : 'mal'}">${TXT[estado]}</span><button type="button" class="btn sec" id="sbimp">${ico('imprimir')}Imprimir sábana (oficio)</button></div>
+ <p class="mut">${ncorr()} nota(s) corregida(s). Las boletas y el envío por correo de esta unidad se habilitan solo con el Vo. Bo. de dirección. Inglés (L-3) y Average se recalculan solos con las notas corregidas.</p>
  ${uAbierta && estado === 'borrador' ? '<p class="aviso">La unidad sigue abierta. Ciérrala en el módulo Unidades antes de autorizar la sábana.</p>' : ''}
  ${estado === 'cerrada' ? `<p class="aviso">${esDir ? 'La sábana está cerrada. Para corregir una nota, reábrela con un motivo.' : 'La sábana está cerrada con el Vo. Bo. de dirección. Para corregir una nota, pide a dirección que la reabra.'}</p>` : ''}
  <label class="chk"><input type="checkbox" id="sbbaj" ${soloBajas ? 'checked' : ''}> Mostrar solo notas menores a 70 (en letras, C y D)</label></div>
- <div class="panel no-print"><h3>${esc(grupo.nom)}, ${esc(grupo.grado.etiquetas_periodo[unidad - 1])}</h3><div class="scroll"><table class="dgt sab"><thead><tr><th>No.</th><th>Nombre completo</th>${cursos.map(a => `<th class="vt"><span>${esc(a.nombre)}</span></th>`).join('')}</tr></thead><tbody>
- ${filas.map(({i, a}, n) => `<tr><td class="no">${n + 1}</td><td class="nm">${esc(a.apellidos)}, ${esc(a.nombres)}</td>${cursos.map(c => celda(i.id, c)).join('')}</tr>`).join('')}</tbody></table></div></div>
+ <div class="panel no-print"><h3>${esc(grupo.nom)}, ${esc(grupo.grado.etiquetas_periodo[unidad - 1])}</h3><div class="scroll"><table class="dgt sab"><thead><tr><th>No.</th><th>Nombre completo</th>${cursos.map(a => `<th class="vt${a.es_calculada ? ' calc' : ''}"><span>${esc(a.nombre)}</span></th>`).join('')}</tr></thead><tbody>
+ ${filas.map(({i, a}, n) => `<tr><td class="no">${n + 1}</td><td class="nm">${esc(a.apellidos)}, ${esc(a.nombres)}</td>${cursos.map(c => celda(i.id, c)).join('')}</tr>`).join('')}</tbody></table></div>${pieVB}</div>
  <div class="panel no-print"><details id="sbhist"><summary><b>Registro de cambios</b></summary><div id="sbhc"></div></details></div>`;
  $('#sbbaj').onchange = ev => { soloBajas = ev.target.checked; pintar(); };
  $('#sbimp').onclick = imprimir;
@@ -2488,9 +2509,10 @@ async function cargarSabana(grupo, unidad){
  };
  const imprimir = () => {
  const hoy = new Date().toLocaleDateString('es-GT');
- const cuerpo = filas.map(({i, a}, n) => `<tr><td>${n + 1}</td><td class="nm">${esc(a.apellidos)}, ${esc(a.nombres)}</td>${cursos.map(c => { const d = D[i.id + ':' + c.id] || {}, n1 = d.nota, c1 = d.corregida, ver = !soloBajas || bajo(n1) || c1 != null; return `<td class="sc"><span class="sn ${COL(n1)}">${ver ? mostrarV(n1) : ''}</span><span class="sk ${COL(c1)}">${mostrarV(c1)}</span></td>`; }).join('')}</tr>`).join('');
- imprimirOficio(`<div class="hoja-of"><div class="rh"><div><h3>Colegio Bilingüe Campo Real</h3><p><b>Sábana de notas</b> · ${esc(grupo.nom)} · ${esc(grupo.grado.etiquetas_periodo[unidad - 1])} · Año escolar ${esc(anio.nombre)}</p><p>Estado: ${esc(TXT[estado])} · Fecha: ${esc(hoy)}</p></div><img src="${grupo.nido ? 'logo-nido.png' : esc(CONFIG.LOGO)}" alt="" onerror="this.remove()"></div>
- <table class="dgt"><thead><tr><th>No.</th><th>Nombre completo</th>${cursos.map(a => `<th class="vt"><span>${esc(a.nombre)}</span></th>`).join('')}</tr></thead><tbody>${cuerpo}</tbody></table></div>`);
+ const cuerpo = filas.map(({i, a}, n) => `<tr><td>${n + 1}</td><td class="nm">${esc(a.apellidos)}, ${esc(a.nombres)}</td>${cursos.map(c => { if (c.es_calculada){ const x = celdaCalc(i.id, c); return `<td class="sc calc">${x.top}${x.bot}</td>`; } const d = D[i.id + ':' + c.id] || {}, n1 = d.nota, c1 = d.corregida, ver = !soloBajas || bajo(n1) || c1 != null; return `<td class="sc"><span class="sn ${COL(n1)}">${ver ? mostrarV(n1) : ''}</span><span class="sk ${COL(c1)}">${mostrarV(c1)}</span></td>`; }).join('')}</tr>`).join('');
+ imprimirOficio(`<div class="hoja-of"><div class="rh"><div><h3>Colegio Bilingüe Campo Real</h3><p><b>Sábana de notas</b> · ${esc(grupo.nom)} · ${esc(grupo.grado.etiquetas_periodo[unidad - 1])} · Año escolar ${esc(anio.nombre)}</p><p>Estado: ${esc(TXT[estado])} · Fecha: ${esc(hoy)}</p></div>${logoImp(grupo.nido)}</div>
+ <table class="dgt"><thead><tr><th>No.</th><th>Nombre completo</th>${cursos.map(a => `<th class="vt${a.es_calculada ? ' calc' : ''}"><span>${esc(a.nombre)}</span></th>`).join('')}</tr></thead><tbody>${cuerpo}</tbody></table>
+ <div class="vbs-p"><div><div class="vbn">${E.autorizada_por ? esc(E.autorizada_por) + ' · ' + esc(fh(E.autorizada_en)) : ''}</div><div class="firma"></div>Coordinación</div><div><div class="vbn">${E.cerrada_por ? esc(E.cerrada_por) + ' · ' + esc(fh(E.cerrada_en)) : ''}</div><div class="firma"></div>Vo. Bo. de dirección</div></div></div>`);
  };
  pintar();
 }
