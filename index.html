@@ -71,7 +71,7 @@ table.n input.nota{width:4.8rem}
 th.ev{cursor:pointer}.deleva{display:block;margin:.3rem auto 0;border:1px solid var(--red);background:#fff;color:var(--red);border-radius:6px;padding:.1rem .45rem;font-size:.75rem;font-weight:600;cursor:pointer}.deleva:hover{background:#fbe0dd}th small{display:block;font-weight:400}
 td.t{font-weight:800;text-align:center}td.z{text-align:center}
 .barra{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}
-table.est th,table.est td{text-align:center}table.est td{font-size:1.2rem;font-weight:600}
+table.est{table-layout:fixed;width:100%;min-width:max-content;border-collapse:collapse}table.est th,table.est td{text-align:center;vertical-align:middle;white-space:nowrap;padding:.45rem .6rem;min-width:5.2rem}table.est th{border-bottom:2px solid var(--line)}table.est td{display:table-cell;font-size:1.2rem;font-weight:600}
 input.txt{padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
 .boleta{position:relative;width:8.5in;height:11in;margin:1rem auto;background:#fff;color:#111;box-shadow:0 2px 12px #0003;overflow:hidden;box-sizing:border-box;font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #bol{overflow-x:auto}.boleta p{margin:0}.boleta table{width:100%;border-collapse:collapse}
@@ -82,7 +82,7 @@ input.txt{padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;ba
 .bf .ftab{position:relative;z-index:3;margin:.27in 0 0 1.22in;width:6.2in;table-layout:fixed;font:calc(8pt*var(--k,1)) Arial,Helvetica,sans-serif}
 .bf .ftab th{background:#135051;color:#fff;text-align:center;padding:.06in .02in;font:800 calc(10pt*var(--k,1))/1.15 Figtree,Arial,sans-serif;border:0;white-space:normal}.bf .ftab th:first-child{font-size:17pt;width:3.3in}
 .bf .ftab td{border:1px solid #c9c9c9;padding:calc(.047in*var(--k,1)) .05in;background:#f1f1f1;line-height:calc(1 + .2*var(--k,1))}.bf .ftab td.c{text-align:center;background:#fff}
-.bf .ftab td.r1{color:#c62828;font-weight:700}.bf .ftab td.r2{color:#1b7a3e;font-weight:700}.bf .ftab tr.ab td.c{background:#8f8f8f;color:#fff;font-weight:800}
+.bf .ftab td.r1{color:#c62828;font-weight:700}.bf .ftab td.r2{color:#1b7a3e;font-weight:700}.bf .ftab td.r3{color:#000;font-weight:700}.bf .ftab td.cm{background:#fff3b0}.mk{border:0;background:#f2b705;color:#fff;border-radius:50%;width:1rem;height:1rem;font-size:.6rem;line-height:1rem;padding:0;margin-left:.15rem;cursor:pointer;vertical-align:middle}@media print{.bf .ftab td.cm{background:transparent!important}.mk{display:none!important}}.bf .ftab tr.ab td.c{background:#8f8f8f;color:#fff;font-weight:800}
 .bf .fcom{position:relative;z-index:3;margin:.2in 3.5in 0 .7in;font-size:calc(8.5pt*var(--k,1));font-family:Arial,Helvetica,sans-serif}.bf .fcom p{display:grid;grid-template-columns:1.4in 1fr;margin-bottom:.1in}
 .bf .fcom b{font:800 calc(12pt*var(--k,1)) Figtree,Arial,sans-serif;color:#111}
 .bf .fleg{position:absolute;z-index:3;left:.65in;bottom:.35in;width:4.05in;white-space:nowrap;background:#fff;border:2px solid #135051;padding:.08in .18in;color:#135051;font:800 9pt Figtree,Arial,sans-serif}.bf .fleg div{display:flex;align-items:center;gap:.2in;margin:.04in 0}.bf .fleg b{width:.9in;font-size:11.5pt}
@@ -426,6 +426,7 @@ const MODULOS = [
  {id:'inasistencias',n:'Inasistencias',r:[...DIR,'subcoordinador'],f:()=>vistaInasistencias()},
  {id:'unidades',n:'Unidades',r:DIR,f:()=>vistaUnidades()},
  {id:'sabana',n:'Sábana de notas',r:[...DIR,'subcoordinador'],f:()=>vistaSabana()},
+ {id:'sabanafinal',n:'Sábana de fin de año',r:[...DIR,'subcoordinador'],f:()=>vistaSabanaFinal()},
  {id:'solvencia',n:'Solvencia',r:['administrador','caja'],f:()=>vistaSolvencia()},
  {id:'alumnos',n:'Alumnos',r:[...DIR,'subcoordinador']},
  {id:'boletas',n:'Boletas',r:[...DIR,'subcoordinador'],f:()=>vistaBoletas()},
@@ -1417,14 +1418,15 @@ function boletaHtml(f, r, grupo, ina, com, txt){
  return grupo.nido ? boletaNido(f, grupo, et, filas, abs, coment) : boletaFormal(f, grupo, et, filas, abs, tot, coment);
 }
 function boletaFormal(f, grupo, et, filas, abs, tot, coment){ const a = f.a;
- const cel = v => { const n = parseFloat(v); return `<td class="c ${isNaN(n) ? '' : n < 60 ? 'r1' : 'r2'}">${esc(v ?? '')}</td>`; };
- const rows = filas.map(x => `<tr><td>${esc(x.n)}</td>${x.v.map(cel).join('')}${cel(x.o)}</tr>`).join('')
+ const mk = (n, u) => window.__MK && window.__MK[f.i.id + ':' + n + ':' + u];
+ const cel = (v, m, u) => { const n = parseFloat(v); return `<td class="c ${isNaN(n) ? '' : n < 60 ? 'r1' : n < 70 ? 'r2' : 'r3'}${m ? ' cm' : ''}">${esc(v ?? '')}${m ? `<button type="button" class="mk no-print" data-g="${grupo.id}" data-u="${u}" title="Nota modificada en la sábana. Clic para ver el motivo">✎</button>` : ''}</td>`; };
+ const rows = filas.map(x => `<tr><td>${esc(x.n)}</td>${x.v.map((v, k) => cel(v, mk(x.n, k + 1), k + 1)).join('')}${cel(x.o)}</tr>`).join('')
  + `<tr class="ab"><td>Absences</td>${abs.map(v => `<td class="c">${v ?? ''}</td>`).join('')}<td class="c">${tot}</td></tr>`;
  return `<div class="boleta bf"><div class="fcab"><svg viewBox="0 0 816 280" preserveAspectRatio="none"><polygon points="155,0 475,0 210,135" fill="#135051"/><polygon points="0,0 155,0 225,172 0,270" fill="#117972"/></svg><img src="logo-blanco.png" alt="" onerror="this.remove()"></div>
  <div class="fdat"><p><span><b>Nombre:</b><i>${esc(a.nombres)}</i></span><span><b>Apellidos</b><i>${esc(a.apellidos)}</i></span></p><p><span><b>Grado:</b><i>${esc(grupo.gn)}</i></span><span><b>Sección:</b><i>${esc(grupo.sn)}</i></span><span><b>Clave:</b><i>${f.num}</i></span></p></div>
  <table class="ftab"><thead><tr><th>Asignaturas</th>${et.map(e => `<th>${esc(e)}</th>`).join('')}<th>Nota Oficial</th></tr></thead><tbody>${rows}</tbody></table>
  <div class="fcom">${coment}</div>
- <div class="fleg"><div><b>0 - 59</b>Reprobada</div><div><b>60 - 69</b>Aprobada MINEDUC</div><div><b>70 - 100</b>Aprobada Colegio</div></div>
+ <div class="fleg"><div><b>0 - 59 pts.</b>Reprobado MINEDUC</div><div><b>60 - 69 pts.</b>Reprobado Colegio</div><div><b>70 - 100 pts.</b>Aprobado</div></div>
  <div class="fpie"><b>BOLETA</b><span>DE CALIFICACIONES</span></div></div>`;
 }
 function abrevArea(t){
@@ -1530,10 +1532,13 @@ function boletasUI(grupos, enc){
  if (enc) (com.data || []).forEach(c => { txt[c.comentario_en_id] = c.texto_en; txt[c.observacion_es_id] = c.texto_es; });
  for (let k = 0; k < lista.length; k += 6) nb.push(...await Promise.all(lista.slice(k, k + 6).map(f => sb.rpc('boleta_notas', {p_inscripcion:f.i.id}))));
  nb.forEach(r => { if (!r.error && r.data) r.data = r.data.map(x => ({...x, u1:ce.includes(1) ? x.u1 : null, u2:ce.includes(2) ? x.u2 : null, u3:ce.includes(3) ? x.u3 : null, u4:ce.includes(4) ? x.u4 : null})); });
+ window.__MK = null;
+ if (!enc && ['administrador', 'director', 'coordinador'].includes(perfil.rol)){ try { const as = await sb.from('asignaturas').select('id,nombre').eq('grado_id', grupo.grado_id), nm = Object.fromEntries((as.data || []).map(q => [q.id, q.nombre])), MK = {}; const r2 = await Promise.all(ce.map(u => sb.rpc('sabana_datos', {p_grupo:grupo.id, p_unidad:u}))); r2.forEach((r, k) => { if (!r.error) (r.data || []).forEach(d => { if (d.corregida != null || d.corregida_lit) MK[d.inscripcion_id + ':' + nm[d.asignatura_id] + ':' + ce[k]] = 1; }); }); window.__MK = MK; } catch (e) { window.__MK = null; } }
  const soloVista = lista.length > 0 && lista.every(f => !f.a.solvente);
  B.innerHTML = `<div class="barra no-print"><button class="btn" id="bimp" ${soloVista ? 'disabled title="Los alumnos insolventes no se pueden imprimir"' : ''}>${ico('imprimir')}Imprimir o guardar como PDF</button></div>${aviso ? `<p class="aviso no-print">${esc(aviso)}</p>` : ''}`
  + lista.map((f, n) => { const h = boletaHtml(f, nb[n], grupo, (ina.data || []).filter(soloCerradas), (com.data || []).filter(soloCerradas), txt); return f.a.solvente ? h : h.replace('class="boleta ', 'class="boleta sv '); }).join('');
  ajustarBoletas();
+ B.querySelectorAll('button.mk').forEach(b => b.onclick = () => { window.__sabIr = {gid:b.dataset.g, u:+b.dataset.u}; ir('sabana'); });
  $('#bimp').onclick = () => { if (soloVista) return toast('Los alumnos insolventes solo se pueden ver: no se imprimen ni se envían.', 'mal'); ajustarBoletas(); window.print(); };
  B.scrollIntoView();
  };
@@ -2446,6 +2451,7 @@ async function vistaSabana(){
  const gSel = () => grupos.find(x => String(x.id) === $('#sbg').value);
  $('#sbg').onchange = () => { const x = gSel(); $('#sbu').innerHTML = x ? '<option value="">Elegir…</option>' + x.grado.etiquetas_periodo.map((e, i) => `<option value="${i + 1}">${esc(e)}</option>`).join('') : ''; $('#sbu').disabled = !x; $('#sbcuerpo').innerHTML = ''; };
  $('#sbu').onchange = () => { const x = gSel(), u = +$('#sbu').value; if (x && u) cargarSabana(x, u); else $('#sbcuerpo').innerHTML = ''; };
+ if (window.__sabIr){ const t = window.__sabIr; window.__sabIr = null; const x = grupos.find(q => String(q.id) === String(t.gid)); if (x){ $('#sbg').value = String(x.id); $('#sbg').onchange(); $('#sbu').value = String(t.u); cargarSabana(x, t.u); } }
 }
 
 async function cargarSabana(grupo, unidad){
@@ -2541,6 +2547,43 @@ async function cargarSabana(grupo, unidad){
  <div class="vbs-p"><div><div class="vbn">${E.autorizada_por ? esc(E.autorizada_por) + ' · ' + esc(fh(E.autorizada_en)) : ''}</div><div class="firma"></div>Coordinación</div><div><div class="vbn">${E.cerrada_por ? esc(E.cerrada_por) + ' · ' + esc(fh(E.cerrada_en)) : ''}</div><div class="firma"></div>Vo. Bo. de dirección</div></div></div>`);
  };
  pintar();
+}
+
+async function vistaSabanaFinal(){
+ const M = $('#main');
+ if (!anio){ M.innerHTML = '<div class="panel"><p>No hay un año escolar activo.</p></div>'; return; }
+ M.innerHTML = '<p class="mut">Cargando…</p>';
+ const rs = await Promise.all([sb.from('grados').select('id,nombre,orden'), sb.from('secciones').select('id,nombre'), gruposAnio('id,grado_id,seccion_id')]);
+ const fallo = rs.find(r => r.error);
+ if (fallo){ M.innerHTML = `<p class="err">${esc(traducir(fallo.error))}</p>`; return; }
+ const [g, s, gp] = rs.map(r => r.data), gr = Object.fromEntries(g.map(x => [x.id, x])), se = Object.fromEntries(s.map(x => [x.id, x.nombre]));
+ let grupos = gp.map(x => ({id:x.id, grado_id:x.grado_id, orden:gr[x.grado_id].orden, sn:se[x.seccion_id], nom:gr[x.grado_id].nombre + ' ' + se[x.seccion_id]})).sort((a, b) => a.orden - b.orden || String(a.sn).localeCompare(String(b.sn)));
+ if (['coordinador', 'subcoordinador'].includes(perfil.rol) && perfil.grados_ids && perfil.grados_ids.length) grupos = grupos.filter(x => perfil.grados_ids.includes(x.grado_id));
+ if (!grupos.length){ M.innerHTML = '<div class="panel"><p>No hay grupos para mostrar.</p></div>'; return; }
+ M.innerHTML = `<div class="panel no-print"><h2>Sábana de fin de año</h2><p class="mut">Muestra la nota oficial de la boleta de cada curso, calculada con el promedio de las 4 unidades. La nota aparece solo cuando las 4 unidades ya están ingresadas.</p><div class="sel"><label>Grado y sección<select id="sfg"><option value="">Elegir…</option>${grupos.map(x => `<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label></div></div><div id="sfc"></div>`;
+ $('#sfg').onchange = async () => {
+  const grupo = grupos.find(x => String(x.id) === $('#sfg').value), T = $('#sfc');
+  if (!grupo){ T.innerHTML = ''; return; }
+  T.innerHTML = '<p class="mut">Cargando sábana…</p>';
+  const {data:ins, error:e1} = await sb.from('inscripciones').select('id,alumno_id').eq('grupo_id', grupo.id);
+  if (e1){ T.innerHTML = `<p class="err">${esc(traducir(e1))}</p>`; return; }
+  if (!ins.length){ T.innerHTML = '<div class="panel"><p>Este grupo todavía no tiene alumnos inscritos.</p></div>'; return; }
+  const {data:al, error:e2} = await sb.from('alumnos').select('id,nombres,apellidos').in('id', ins.map(i => i.alumno_id));
+  if (e2){ T.innerHTML = `<p class="err">${esc(traducir(e2))}</p>`; return; }
+  const ali = Object.fromEntries(al.map(a => [a.id, a]));
+  const filas = ins.map(i => ({i, a:ali[i.alumno_id]})).filter(f => f.a).sort((x, y) => (x.a.apellidos + x.a.nombres).localeCompare(y.a.apellidos + y.a.nombres));
+  const nb = [];
+  for (let k = 0; k < filas.length; k += 6) nb.push(...await Promise.all(filas.slice(k, k + 6).map(f => sb.rpc('boleta_notas', {p_inscripcion:f.i.id}))));
+  const base = nb.find(r => !r.error && r.data && r.data.length);
+  if (!base){ T.innerHTML = '<div class="panel"><p>Todavía no hay notas para mostrar en este grupo.</p></div>'; return; }
+  const cursos = base.data.map(x => x.asignatura);
+  const val = (r, c) => { const x = (r.data || []).find(q => q.asignatura === c); if (!x) return ''; const ok = [x.u1, x.u2, x.u3, x.u4].every(v => v != null && v !== ''); return ok && x.nota_oficial != null ? x.nota_oficial : ''; };
+  const rojo = v => { const n = parseFloat(v); return !isNaN(n) && n < 60 ? ' style="color:#c62828;font-weight:700"' : ''; };
+  const cuerpo = filas.map((f, n) => `<tr><td>${n + 1}</td><td class="nm">${esc(f.a.apellidos)}, ${esc(f.a.nombres)}</td>${cursos.map(c => { const v = nb[n].error ? '' : val(nb[n], c); return `<td class="sc"${rojo(v)}>${esc(v)}</td>`; }).join('')}</tr>`).join('');
+  const tabla = `<table class="dgt"><thead><tr><th>No.</th><th>Nombre completo</th>${cursos.map(c => `<th class="vt"><span>${esc(c)}</span></th>`).join('')}</tr></thead><tbody>${cuerpo}</tbody></table>`;
+  T.innerHTML = `<div class="panel"><div class="barra no-print"><button class="btn" id="sfimp">${ico('imprimir')}Imprimir o guardar como PDF</button></div><div class="scroll">${tabla}</div></div>`;
+  $('#sfimp').onclick = () => imprimirOficio(`<div class="hoja-of"><div class="rh"><div><h3>Colegio Bilingüe Campo Real</h3><p><b>Sábana de fin de año</b> · ${esc(grupo.nom)} · Año escolar ${esc(anio.nombre)}</p><p>Fecha: ${esc(new Date().toLocaleDateString('es-GT'))}</p></div>${logoImp(false)}</div>${tabla}</div>`);
+ };
 }
 
 iniciar();
