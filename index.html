@@ -402,6 +402,44 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.45)}
 @media print{.boleta.sv{display:none!important}}
 .pmac{text-align:center}.pmac input.pmak{width:1.3rem;height:1.3rem;accent-color:#135051;cursor:pointer}
 .nota.pma::placeholder{color:#135051;opacity:1}
+/* ===== 20-dic: menú agrupado y Asistencia diaria. Las boletas (.boleta) no se tocan ===== */
+nav .ngrp{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:600;padding:.7rem .8rem .2rem}
+nav .ngrp:first-of-type{padding-top:.3rem}
+@media(max-width:760px){.wrap.mini nav .ngrp{display:block}}
+table.asis{width:auto;min-width:100%;border-collapse:separate;border-spacing:0}
+table.asis th,table.asis td{border:0;border-bottom:1px solid #e1ebea;border-right:1px solid #eef3f2;padding:0;text-align:center}
+table.asis tbody tr:nth-child(even) td{background:none}
+table.asis th{background:#fff;color:var(--ink);font-weight:600;vertical-align:bottom;padding:.25rem .1rem;min-width:2.3rem}
+table.asis th.no,table.asis td.no{min-width:2rem;color:var(--mut)}
+table.asis th.nm,table.asis td.nm{text-align:left;white-space:nowrap;padding:.2rem .6rem;min-width:13rem;position:sticky;left:2rem;background:#fff!important;z-index:2;box-shadow:2px 0 0 #e1ebea}
+table.asis th.no,table.asis td.no{position:sticky;left:0;background:#fff!important;z-index:2}
+table.asis th.d b{display:block;font-size:.9rem}table.asis th.d small{display:block;font-weight:400;color:var(--mut);font-size:.68rem}
+table.asis th.fin,table.asis td.fin{background:#d5dbda!important}
+table.asis th.fer,table.asis td.fer{background:#fbeccb!important}
+table.asis th button{display:block;margin:.15rem auto 0;border:0;background:none;color:var(--g3);cursor:pointer;padding:.1rem;border-radius:6px;line-height:0}
+table.asis th button:hover{background:var(--mint)}table.asis th button .ic{width:.95rem;height:.95rem}
+table.asis td.tt,table.asis th.tt{min-width:2.2rem;font-weight:800;text-transform:uppercase}
+table.asis td.tt{font-variant-numeric:tabular-nums}
+input.cel,i.cel{display:inline-grid;place-items:center;width:2rem;height:2rem;margin:.1rem;text-align:center;font:800 1rem Figtree,system-ui,sans-serif;text-transform:lowercase;border:1px solid var(--line);border-radius:6px;padding:0;background:#fff;cursor:pointer;caret-color:transparent}
+input.cel:disabled{background:transparent;border-color:transparent;cursor:default}
+input.cel:focus{outline:3px solid var(--amber);outline-offset:0}
+.cel.x,.tt.x,th.tt.x{color:#1b7a3e}.cel.e,.tt.e{color:#1565c0}.cel.p,.tt.p{color:#7b3fa0}.cel.f,.tt.f{color:#c62828}.cel.r,.tt.r{color:#00796b}.cel.t,.tt.t{color:#d26a00}
+input.cel.x,i.cel.x{background:#e5f5ea}input.cel.e,i.cel.e{background:#e3effc}input.cel.p,i.cel.p{background:#f1e6f7}input.cel.f,i.cel.f{background:#fbe0dd}input.cel.r,i.cel.r{background:#dff3f0}input.cel.t,i.cel.t{background:#fdebd2}
+input.cel.x:disabled,input.cel.e:disabled,input.cel.p:disabled,input.cel.f:disabled,input.cel.r:disabled,input.cel.t:disabled{border-color:transparent}
+.as-leyenda{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin:.5rem 0}.as-leyenda .lg{display:inline-flex;align-items:center;font-size:.9rem}.as-leyenda i.cel{font-style:normal;cursor:default;width:1.6rem;height:1.6rem;font-size:.85rem;margin:0 .35rem 0 0}
+.uf{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.8rem 1.2rem}.ufr{display:grid;gap:.3rem}.ufr label{display:flex;align-items:center;gap:.5rem;font-weight:400}.ufr input[type=date]{flex:1;padding:.4rem .5rem;border:1px solid var(--line);border-radius:8px;font:inherit}
+.dia-nav{display:grid;grid-template-columns:3.6rem 1fr 3.6rem;gap:.6rem;align-items:center;margin-bottom:.8rem}.dia-nav .btn{min-height:3.4rem;font-size:1.2rem;padding:0}
+.dia-f{text-align:center;line-height:1.2}.dia-f b{display:block;font-size:1.25rem}.dia-f small{color:var(--mut)}
+.dia-todos{width:100%;min-height:3.4rem;font-size:1.05rem;margin-bottom:.5rem}.dia .btn.sec{width:100%;margin-bottom:.5rem}
+.dia-res{margin:.3rem 0 .8rem}.dia-res b{font-weight:800}.dia-res .tx{color:#1b7a3e}.dia-res .te{color:#1565c0}.dia-res .tp{color:#7b3fa0}.dia-res .tf{color:#c62828}.dia-res .tr{color:#00796b}.dia-res .tt{color:#d26a00}
+.al{border-top:1px solid var(--line);padding:.7rem 0}.al-n{display:grid;gap:.1rem;margin-bottom:.5rem;font-weight:600}.al-n small{font-weight:400}
+.al-b{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.ab{display:grid;place-items:center;align-content:center;min-height:3.8rem;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:.2rem}
+.ab b{font-size:1.5rem;line-height:1}.ab small{font-size:.72rem;color:var(--mut)}
+.ab.x b{color:#1b7a3e}.ab.e b{color:#1565c0}.ab.p b{color:#7b3fa0}.ab.f b{color:#c62828}.ab.r b{color:#00796b}.ab.t b{color:#d26a00}
+.ab.on{color:#fff;border-color:transparent}.ab.on b,.ab.on small{color:#fff}
+.ab.on.x{background:#1b7a3e}.ab.on.e{background:#1565c0}.ab.on.p{background:#7b3fa0}.ab.on.f{background:#c62828}.ab.on.r{background:#00796b}.ab.on.t{background:#d26a00}
+.ab:disabled{opacity:.55;cursor:default}
 </style>
 </head>
 <body>
@@ -421,29 +459,32 @@ const CONFIG = {
 
 const ROLES = {administrador:'Administrador',director:'Director',coordinador:'Coordinador',subcoordinador:'Subcoordinador',docente:'Docente',caja:'Caja'};
 const DIR = ['administrador','director','coordinador'];
+const GRUPOS_MENU = [{id:'',n:'Inicio'},{id:'aca',n:'Académico'},{id:'asi',n:'Asistencia'},{id:'doc',n:'Documentos'},{id:'adm',n:'Administración'},{id:'dat',n:'Datos'}];
 const MODULOS = [
- {id:'notas',n:'Notas',r:[...DIR,'subcoordinador','docente'],f:()=>vistaNotas()},
- {id:'inasistencias',n:'Inasistencias',r:[...DIR,'subcoordinador'],f:()=>vistaInasistencias()},
- {id:'unidades',n:'Unidades',r:DIR,f:()=>vistaUnidades()},
- {id:'sabana',n:'Sábana de notas',r:[...DIR,'subcoordinador'],f:()=>vistaSabana()},
- {id:'sabanafinal',n:'Sábana de fin de año',r:[...DIR,'subcoordinador'],f:()=>vistaSabanaFinal()},
- {id:'solvencia',n:'Solvencia',r:['administrador','caja'],f:()=>vistaSolvencia()},
- {id:'alumnos',n:'Alumnos',r:[...DIR,'subcoordinador']},
- {id:'boletas',n:'Boletas',r:[...DIR,'subcoordinador'],f:()=>vistaBoletas()},
- {id:'listados',n:'Listados',r:[...DIR,'subcoordinador'],f:()=>vistaListados()},
- {id:'comentarios',n:'Comentarios',r:DIR,f:()=>vistaComentarios()},
- {id:'universidad',n:'Nota universidad',r:DIR,f:()=>vistaUniversidad()},
- {id:'expedientes',n:'Expedientes',r:[...DIR,'subcoordinador'],f:()=>vistaExpedientes()},
- {id:'importar',n:'Importar datos',r:['administrador'],f:()=>vistaImportar()},
- {id:'catalogo',n:'Asignaturas',r:['administrador'],f:()=>vistaCatalogo()},
- {id:'grupos',n:'Grados y secciones',r:['administrador'],f:()=>vistaGrupos()},
- {id:'asignaciones',n:'Asignaciones',r:['administrador','coordinador'],f:()=>vistaAsignaciones()},
- {id:'maestros',n:'Maestros',r:DIR,f:()=>vistaMaestros()},
- {id:'correos',n:'Correos',r:DIR,f:()=>vistaCorreos()},
- {id:'actitudinales',n:'Actitudinales',r:[...DIR,'subcoordinador','docente'],f:()=>vistaActitudinales()},
- {id:'respaldo',n:'Respaldo',r:['administrador'],f:()=>vistaRespaldo()},
- {id:'usuarios',n:'Usuarios',r:['administrador'],f:()=>vistaUsuarios()},
- {id:'bitacora',n:'Bitácora',r:['administrador','director']}
+ {id:'inicio',g:'',n:'Inicio',r:['administrador','director','coordinador','subcoordinador','docente','caja'],f:()=>vistaInicio()},
+ {id:'notas',g:'aca',n:'Notas',r:[...DIR,'subcoordinador','docente'],f:()=>vistaNotas()},
+ {id:'inasistencias',g:'asi',n:'Asistencia diaria',r:[...DIR,'subcoordinador'],f:()=>vistaInasistencias()},
+ {id:'unidades',g:'aca',n:'Unidades',r:DIR,f:()=>vistaUnidades()},
+ {id:'sabana',g:'aca',n:'Sábana de notas',r:[...DIR,'subcoordinador'],f:()=>vistaSabana()},
+ {id:'sabanafinal',g:'aca',n:'Sábana de fin de año',r:[...DIR,'subcoordinador'],f:()=>vistaSabanaFinal()},
+ {id:'solvencia',g:'adm',n:'Solvencia',r:['administrador','caja'],f:()=>vistaSolvencia()},
+ {id:'alumnos',g:'adm',n:'Alumnos',r:[...DIR,'subcoordinador']},
+ {id:'boletas',g:'doc',n:'Boletas',r:[...DIR,'subcoordinador'],f:()=>vistaBoletas()},
+ {id:'listados',g:'doc',n:'Listados',r:[...DIR,'subcoordinador'],f:()=>vistaListados()},
+ {id:'reportes',g:'doc',n:'Reportes',r:[...DIR,'subcoordinador'],f:()=>vistaReportes()},
+ {id:'comentarios',g:'aca',n:'Comentarios',r:DIR,f:()=>vistaComentarios()},
+ {id:'universidad',g:'aca',n:'Nota universidad',r:DIR,f:()=>vistaUniversidad()},
+ {id:'expedientes',g:'aca',n:'Expedientes',r:[...DIR,'subcoordinador'],f:()=>vistaExpedientes()},
+ {id:'importar',g:'dat',n:'Importar datos',r:['administrador'],f:()=>vistaImportar()},
+ {id:'catalogo',g:'adm',n:'Asignaturas',r:['administrador'],f:()=>vistaCatalogo()},
+ {id:'grupos',g:'adm',n:'Grados y secciones',r:['administrador'],f:()=>vistaGrupos()},
+ {id:'asignaciones',g:'adm',n:'Asignaciones',r:['administrador','coordinador'],f:()=>vistaAsignaciones()},
+ {id:'maestros',g:'adm',n:'Maestros',r:DIR,f:()=>vistaMaestros()},
+ {id:'correos',g:'adm',n:'Correos',r:DIR,f:()=>vistaCorreos()},
+ {id:'actitudinales',g:'aca',n:'Actitudinales',r:[...DIR,'subcoordinador','docente'],f:()=>vistaActitudinales()},
+ {id:'respaldo',g:'dat',n:'Respaldo',r:['administrador'],f:()=>vistaRespaldo()},
+ {id:'usuarios',g:'adm',n:'Usuarios',r:['administrador'],f:()=>vistaUsuarios()},
+ {id:'bitacora',g:'dat',n:'Bitácora',r:['administrador','director']}
 ];
 
 const $ = (s,e=document) => e.querySelector(s);
@@ -468,6 +509,9 @@ const ICO = {
  maestros:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
  correos:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
  actitudinales:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ inicio:'<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>',
+ reportes:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+ bandera:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
  respaldo:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
  bitacora:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  ojo:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -603,11 +647,11 @@ async function entrar(user){
 function vistaApp(){
  const verCampana = [...DIR, 'subcoordinador'].includes(perfil.rol);
  const mods = MODULOS.filter(m => m.r.includes(perfil.rol) && (perfil.rol === 'administrador' || (perfil.permisos || {})[m.id] !== 'ninguno') && (m.id !== 'boletas' || perfil.rol !== 'docente' || (perfil.boletasEnc || []).length));
- $('#app').innerHTML = `<header class="top"><img class="logo hlogo" src="logo-encabezado.png" alt="" onerror="logoFalla(this)"><div class="tit"><b>${esc(CONFIG.COLEGIO)}</b><small>Control de notas${anio ? ', año ' + esc(anio.nombre) : ''} · versión 13-dic-H</small></div>
+ $('#app').innerHTML = `<header class="top"><img class="logo hlogo" src="logo-encabezado.png" alt="" onerror="logoFalla(this)"><div class="tit"><b>${esc(CONFIG.COLEGIO)}</b><small>Control de notas${anio ? ', año ' + esc(anio.nombre) : ''} · versión 20-dic-A</small></div>
  <div class="user"><span>${esc(perfil.nombres)} ${esc(perfil.apellidos)}</span><em>${ROLES[perfil.rol]}</em>${verCampana ? '<button class="btn sec campana" id="campana" type="button" aria-label="Notificaciones" title="Notificaciones">' + ico('campana') + '<span class="globo" id="gcamp" hidden>0</span></button>' : ''}<button class="btn sec" id="out" aria-label="Salir" title="Salir">${ico('salir')}</button></div></header>
  <div class="mbar no-print"><button type="button" id="menubtn" aria-label="Abrir menú" aria-expanded="false">${ico('hamb')}Menú</button><span id="modact"></span></div>
  <div class="nav-fondo no-print" id="navfondo"></div>
- <div class="wrap"><nav><div class="nav-cab"><b>Menú</b><button type="button" id="menucerrar" aria-label="Cerrar menú">${ico('equis')}</button></div><button class="nav-toggle" id="navtoggle" type="button" aria-label="Contraer menú" title="Contraer o expandir el menú">${ico('menu')}<span class="et">Contraer menú</span></button>${mods.map(m => `<button data-m="${m.id}" title="${m.n}" ${m.f ? '' : 'disabled'}>${ico(m.id)}<span class="et">${m.n}</span>${m.f ? '' : '<i>pronto</i>'}</button>`).join('')}</nav><main id="main"></main></div>${firmaDNJ()}`;
+ <div class="wrap"><nav><div class="nav-cab"><b>Menú</b><button type="button" id="menucerrar" aria-label="Cerrar menú">${ico('equis')}</button></div><button class="nav-toggle" id="navtoggle" type="button" aria-label="Contraer menú" title="Contraer o expandir el menú">${ico('menu')}<span class="et">Contraer menú</span></button>${navHtml(mods)}</nav><main id="main"></main></div>${firmaDNJ()}`;
  $('#out').onclick = async () => { detenerCampana(); document.body.classList.remove('menu-abierto'); await sb.auth.signOut(); perfil = null; vistaLogin(); };
  if (verCampana) iniciarCampana();
  const abrirMenu = v => { document.body.classList.toggle('menu-abierto', v); $('#menubtn').setAttribute('aria-expanded', v ? 'true' : 'false'); };
@@ -621,6 +665,10 @@ function vistaApp(){
  let guardado = null; try { guardado = localStorage.getItem('moduloActual'); } catch (_) {}
  const primero = mods.find(m => m.id === guardado && m.f) || mods.find(m => m.f);
  primero ? ir(primero.id) : $('#main').innerHTML = '<p>No hay módulos disponibles para tu rol.</p>';
+}
+function navHtml(mods){
+ return GRUPOS_MENU.map(gm => { const l = mods.filter(m => (m.g || '') === gm.id); if (!l.length) return '';
+  return (gm.id ? `<div class="ngrp et" role="presentation">${gm.n}</div>` : '') + l.map(m => `<button data-m="${m.id}" title="${m.n}" ${m.f ? '' : 'disabled'}>${ico(m.id)}<span class="et">${m.n}</span>${m.f ? '' : '<i>pronto</i>'}</button>`).join(''); }).join('');
 }
 function ir(id){
  try { localStorage.setItem('moduloActual', id); } catch (_) {}
@@ -1808,7 +1856,7 @@ async function aplicarAsignaturas(buenas, total){
 }
 
 /* ---------- Respaldo ---------- */
-const TABLAS_RESPALDO = ['anios_escolares','niveles','grados','secciones','grupos','alumnos','inscripciones','asignaturas','asignatura_componentes','asignaciones_docente','unidades_estado','evaluaciones','calificaciones','pma','inasistencias','catalogo_comentarios','comentarios_inscripcion','perfiles'];
+const TABLAS_RESPALDO = ['anios_escolares','niveles','grados','secciones','grupos','alumnos','inscripciones','asignaturas','asignatura_componentes','asignaciones_docente','unidades_estado','evaluaciones','calificaciones','pma','inasistencias','inasistencias_respaldo','asistencia_diaria','feriados','unidades_fechas','catalogo_comentarios','comentarios_inscripcion','perfiles'];
 async function traerTodo(t, avance){
  const out = [], paso = 1000; let orden = true;
  for (let i = 0; ; i += paso){
@@ -2236,70 +2284,242 @@ async function vistaExpedientes(){
 }
 
 /* ---------- Inasistencias ---------- */
+/* ---------- Asistencia diaria (sustituye a Inasistencias) ---------- */
+const AS_COD = {x:'Asistió', e:'Enfermo', p:'Permiso', f:'Falta', r:'Recuperó', t:'Tardanza'};
+const AS_ORD = ['x', 'e', 'p', 'f', 'r', 't'];
+const AS_AVANZA = 'abajo'; /* después de escribir una letra: 'abajo' (siguiente alumno) o 'derecha' (siguiente día) */
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DSEM = ['dom','lun','mar','mié','jue','vie','sáb'];
+const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const enLectura = () => perfil.rol !== 'administrador' && (perfil.permisos || {}).inasistencias === 'lectura';
+const puedeMarcar = () => ['administrador', 'subcoordinador'].includes(perfil.rol) && !enLectura();
+const puedeFeriado = () => DIR.includes(perfil.rol) && !enLectura();
+/* Trae todas las filas de una consulta, de 1000 en 1000 (Supabase corta en 1000) */
+async function todas(mk){ const out = []; for (let i = 0; ; i += 1000){ const {data, error} = await mk().range(i, i + 999); if (error) throw error; out.push(...data); if (data.length < 1000) return out; } }
+const ordGrupos = (gp, gr, se) => gp.map(x => ({...x, grado:gr[x.grado_id], nom:gr[x.grado_id].nombre + ' ' + se[x.seccion_id]})).sort((a, b) => a.grado.orden - b.grado.orden || a.nom.localeCompare(b.nom));
+
 async function vistaInasistencias(){
+ const M = $('#main'); M.innerHTML = '<p class="mut">Cargando…</p>';
+ const rs = await Promise.all([sb.from('anios_escolares').select('id,nombre').order('nombre', {ascending:false}), sb.from('grados').select('id,nombre,orden'), sb.from('secciones').select('id,nombre')]);
+ const fallo = rs.find(r => r.error);
+ if (fallo){ M.innerHTML = `<p class="err">${esc(traducir(fallo.error))}</p>`; return; }
+ const [ys, g, s] = rs.map(r => r.data), gr = Object.fromEntries(g.map(x => [x.id, x])), se = Object.fromEntries(s.map(x => [x.id, x.nombre]));
+ if (!ys.length){ M.innerHTML = '<div class="panel"><p>No hay un año escolar creado.</p></div>'; return; }
+ const hoy = new Date(), ed = puedeMarcar();
+ const S = {yid:(anio && anio.id) || ys[0].id, grupos:[], uf:[], fer:{}, fil:[], mk:{}, cerr:{}, dias:[], tel:matchMedia('(max-width:700px)').matches};
+ const cal = () => { const y = parseInt((ys.find(z => z.id === S.yid) || {}).nombre, 10); return y > 1990 ? y : hoy.getFullYear(); };
+ M.innerHTML = `<div class="panel"><h2>Asistencia diaria</h2>
+  <p class="mut">${ed ? 'Escribe la letra en la celda (flechas para moverte, Supr para borrar) o usa «Marcar todos presentes» en el día.' : 'Solo consulta: la asistencia la registran subcoordinación y administración.'} En la boleta solo cuentan las faltas (f).</p>
+  <div class="as-leyenda">${AS_ORD.map(c => `<span class="lg"><i class="cel ${c}">${c}</i>${AS_COD[c]}</span>`).join('')}</div>
+  <div class="sel"><label>Año<select id="ay">${ys.map(y => `<option value="${y.id}" ${y.id === S.yid ? 'selected' : ''}>${esc(y.nombre)}</option>`).join('')}</select></label>
+  <label>Grado y sección<select id="ag"></select></label>
+  <label>Mes<select id="am">${MESES.map((n, i) => `<option value="${i}" ${i === (cal() === hoy.getFullYear() ? hoy.getMonth() : 0) ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div></div>
+  <div id="auf"></div><div id="atab"></div>`;
+ const T = $('#atab');
+ const unidadDe = f => (S.uf.find(u => f >= u.desde && f <= u.hasta) || {}).unidad;
+ const bloq = f => { const u = unidadDe(f); return !!(u && S.cerr[u] && !DIR.includes(perfil.rol)); };
+
+ /* ----- datos del año: grupos, fechas de unidades, feriados ----- */
+ const cargarAnio = async () => {
+  let q = sb.from('grupos').select('id,grado_id,seccion_id').eq('anio_id', S.yid);
+  if (perfil.rol === 'coordinador' && perfil.grados_ids && perfil.grados_ids.length) q = q.in('grado_id', perfil.grados_ids);
+  const [rg, ru, rf] = await Promise.all([q, sb.from('unidades_fechas').select('unidad,desde,hasta').eq('anio_id', S.yid), sb.from('feriados').select('fecha,descripcion').eq('anio_id', S.yid)]);
+  const e0 = rg.error || ru.error || rf.error; if (e0){ T.innerHTML = `<p class="err">${esc(traducir(e0))}</p>`; return; }
+  S.grupos = ordGrupos(rg.data, gr, se); S.uf = ru.data; S.fer = Object.fromEntries(rf.data.map(x => [x.fecha, x.descripcion || '']));
+  const prev = $('#ag').value;
+  $('#ag').innerHTML = '<option value="">Elegir…</option>' + S.grupos.map(x => `<option value="${x.id}" ${String(x.id) === prev ? 'selected' : ''}>${esc(x.nom)}</option>`).join('');
+  panelUF(); cargar();
+ };
+
+ /* ----- fechas de las unidades (solo administrador) ----- */
+ const panelUF = () => {
+  const H = $('#auf'); if (perfil.rol !== 'administrador'){ H.innerHTML = ''; return; }
+  const R = ['I', 'II', 'III', 'IV'];
+  H.innerHTML = `<details class="acc"><summary><div class="acc-main"><b>Fechas de las unidades</b><small class="mut">${S.uf.length ? S.uf.length + ' de 4 unidades definidas' : 'Aún no definidas: la boleta no se actualiza sola hasta que las definas'}</small></div></summary>
+   <div class="acc-body"><p class="mut">La boleta suma las faltas (f) que caen dentro de cada rango. Sábados, domingos y feriados no cuentan. Deja vacía la unidad que no quieras usar.</p>
+   <div class="uf">${[1, 2, 3, 4].map(n => { const u = S.uf.find(z => z.unidad === n) || {}; return `<div class="ufr"><b>Unidad ${R[n - 1]}</b><label>Desde<input type="date" data-u="${n}" data-k="desde" value="${u.desde || ''}"></label><label>Hasta<input type="date" data-u="${n}" data-k="hasta" value="${u.hasta || ''}"></label></div>`; }).join('')}</div>
+   <div class="barra"><button class="btn" id="ufg">Guardar fechas</button></div></div></details>`;
+  $('#ufg').onclick = async () => {
+   const v = (n, k) => H.querySelector(`input[data-u="${n}"][data-k="${k}"]`).value, filas = [];
+   for (const n of [1, 2, 3, 4]){ const d = v(n, 'desde'), h = v(n, 'hasta');
+    if (!d && !h) continue;
+    if (!d || !h) return toast(`Unidad ${R[n - 1]}: completa las dos fechas.`, 'mal');
+    if (d > h) return toast(`Unidad ${R[n - 1]}: la fecha final es anterior a la inicial.`, 'mal');
+    filas.push({unidad:n, desde:d, hasta:h}); }
+   const o = [...filas].sort((a, b) => a.desde.localeCompare(b.desde));
+   for (let i = 1; i < o.length; i++) if (o[i].desde <= o[i - 1].hasta) return toast('Las fechas de dos unidades se cruzan.', 'mal');
+   if (!confirm('Se recalcularán las inasistencias de las boletas con estas fechas. ¿Continuar?')) return;
+   const b = $('#ufg'); b.disabled = true;
+   const {error} = await sb.rpc('guardar_unidades_fechas', {p_anio:S.yid, p_fechas:filas});
+   b.disabled = false;
+   if (error) return toast(traducir(error), 'mal');
+   toast('Fechas guardadas. Las boletas ya usan este rango.', 'ok'); cargarAnio();
+  };
+ };
+
+ /* ----- carga del grupo y mes ----- */
+ const cargar = async () => {
+  const x = S.grupos.find(z => String(z.id) === $('#ag').value); if (!x){ T.innerHTML = ''; return; }
+  S.x = x; S.cal = cal(); S.m = +$('#am').value; S.nd = new Date(S.cal, S.m + 1, 0).getDate();
+  T.innerHTML = '<p class="mut">Cargando alumnos…</p>';
+  try {
+   const {data:ins, error} = await sb.from('inscripciones').select('id,alumno_id').eq('grupo_id', x.id); if (error) throw error;
+   if (!ins.length){ T.innerHTML = '<div class="panel"><p>Este grupo todavía no tiene alumnos inscritos.</p></div>'; return; }
+   const ids = ins.map(i => i.id), d1 = iso(S.cal, S.m, 1), d2 = iso(S.cal, S.m, S.nd);
+   const [ra, marcas, re] = await Promise.all([
+    sb.from('alumnos').select('id,nombres,apellidos').in('id', ins.map(i => i.alumno_id)),
+    todas(() => sb.from('asistencia_diaria').select('inscripcion_id,fecha,codigo').in('inscripcion_id', ids).gte('fecha', d1).lte('fecha', d2).order('inscripcion_id').order('fecha')),
+    sb.from('unidades_estado').select('unidad,abierta').eq('anio_id', S.yid).eq('grado_id', x.grado_id)
+   ]);
+   if (ra.error || re.error) throw (ra.error || re.error);
+   const ali = Object.fromEntries(ra.data.map(a => [a.id, a]));
+   S.fil = ins.map(i => ({i, a:ali[i.alumno_id]})).filter(f => f.a).sort((p, q) => (p.a.apellidos + p.a.nombres).localeCompare(q.a.apellidos + q.a.nombres));
+   S.mk = {}; marcas.forEach(c => S.mk[c.inscripcion_id + '|' + c.fecha] = c.codigo);
+   S.cerr = Object.fromEntries(re.data.filter(u => u.abierta === false).map(u => [u.unidad, 1]));
+   S.dias = []; for (let d = 1; d <= S.nd; d++){ const f = iso(S.cal, S.m, d), w = new Date(S.cal, S.m, d).getDay(), fin = w === 0 || w === 6, fe = f in S.fer; S.dias[d] = {d, f, w, fin, fe, lec:!fin && !fe}; }
+   const lectivos = S.dias.filter(z => z && z.lec), hd = iso(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+   S.dia = (S.dias.find(z => z && z.f === hd && z.lec) || lectivos[0] || {d:1}).d;
+   render();
+  } catch (e){ T.innerHTML = `<p class="err">${esc(traducir(e))}</p>`; }
+ };
+ const render = () => S.tel ? renderDia() : renderMes();
+ const conteo = id => { const n = {x:0, e:0, p:0, f:0, r:0, t:0}; S.dias.forEach(z => { if (z && z.lec){ const c = S.mk[id + '|' + z.f]; if (c) n[c]++; } }); return n; };
+ const totales = id => { const tr = T.querySelector(`tr[data-r="${id}"]`); if (!tr) return; const n = conteo(id); AS_ORD.forEach(c => tr.querySelector(`td[data-t="${c}"]`).textContent = n[c] || ''); };
+ const editable = z => ed && z.lec && !bloq(z.f);
+ const vecino = (d, st) => { for (let k = d + st; k >= 1 && k <= S.nd; k += st) if (S.dias[k].lec) return k; return null; };
+
+ /* ----- guardar una marca (la usan la cuadrícula y la vista de un día) ----- */
+ const fijar = async (id, f, cod) => {
+  const k = id + '|' + f, ant = S.mk[k] || '';
+  if ((cod || '') === ant) return true;
+  cod ? S.mk[k] = cod : delete S.mk[k];
+  const {error} = cod ? await sb.from('asistencia_diaria').upsert({inscripcion_id:id, fecha:f, codigo:cod}, {onConflict:'inscripcion_id,fecha'})
+   : await sb.from('asistencia_diaria').delete().eq('inscripcion_id', id).eq('fecha', f);
+  if (error){ ant ? S.mk[k] = ant : delete S.mk[k]; toast(traducir(error), 'mal'); return false; }
+  return true;
+ };
+ const marcarDia = async d => {
+  const f = S.dias[d].f, pend = S.fil.filter(z => !S.mk[z.i.id + '|' + f]);
+  if (!pend.length) return toast('Ese día ya tiene marca en todos los alumnos.');
+  const {error} = await sb.from('asistencia_diaria').upsert(pend.map(z => ({inscripcion_id:z.i.id, fecha:f, codigo:'x'})), {onConflict:'inscripcion_id,fecha'});
+  if (error) return toast(traducir(error), 'mal');
+  pend.forEach(z => S.mk[z.i.id + '|' + f] = 'x'); render(); toast(`${pend.length} alumno(s) marcados presentes.`, 'ok');
+ };
+ const feriado = async d => {
+  const z = S.dias[d], f = z.f;
+  if (f in S.fer){
+   if (!confirm(`¿Quitar el feriado del ${d} de ${MESES[S.m]}${S.fer[f] ? ' (' + S.fer[f] + ')' : ''}?`)) return;
+   const {error} = await sb.from('feriados').delete().eq('anio_id', S.yid).eq('fecha', f); if (error) return toast(traducir(error), 'mal');
+   delete S.fer[f];
+  } else {
+   const t = prompt(`Feriado del ${d} de ${MESES[S.m]}. Descripción (opcional):`, ''); if (t === null) return;
+   const {error} = await sb.from('feriados').upsert({anio_id:S.yid, fecha:f, descripcion:t.trim() || null}, {onConflict:'anio_id,fecha'}); if (error) return toast(traducir(error), 'mal');
+   S.fer[f] = t.trim();
+  }
+  S.dias[d] = {...z, fe:f in S.fer, lec:!z.fin && !(f in S.fer)}; render();
+ };
+
+ /* ----- cuadrícula del mes (escritorio y tableta) ----- */
+ const renderMes = () => {
+  const cab = S.dias.filter(Boolean).map(z => `<th class="d${z.fin ? ' fin' : ''}${z.fe ? ' fer' : ''}" ${z.fe ? `title="Feriado: ${esc(S.fer[z.f])}"` : ''}><b>${z.d}</b><small>${DSEM[z.w]}</small>${editable(z) ? `<button type="button" data-todos="${z.d}" title="Marcar todos presentes" aria-label="Marcar todos presentes el día ${z.d}">${ico('check')}</button>` : ''}${!z.fin && puedeFeriado() ? `<button type="button" data-fer="${z.d}" title="${z.fe ? 'Quitar feriado' : 'Marcar feriado'}" aria-label="Feriado del día ${z.d}">${ico('bandera')}</button>` : ''}</th>`).join('');
+  const filas = S.fil.map((f, n) => `<tr data-r="${f.i.id}"><td class="no">${n + 1}</td><td class="nm">${esc(f.a.apellidos)}, ${esc(f.a.nombres)}</td>${S.dias.filter(Boolean).map(z => { const c = S.mk[f.i.id + '|' + z.f] || ''; return `<td class="c${z.fin ? ' fin' : ''}${z.fe ? ' fer' : ''}"><input class="cel ${c}" maxlength="1" autocomplete="off" autocapitalize="off" value="${c}" data-i="${f.i.id}" data-d="${z.d}" aria-label="${esc(f.a.apellidos)}, día ${z.d}" ${editable(z) ? '' : 'disabled'}></td>`; }).join('')}${AS_ORD.map(c => `<td class="tt ${c}" data-t="${c}"></td>`).join('')}</tr>`).join('');
+  T.innerHTML = `<div class="panel">${Object.keys(S.cerr).length && perfil.rol === 'subcoordinador' ? '<p class="aviso">Las unidades cerradas no se pueden modificar; solo la dirección puede hacerlo.</p>' : ''}
+   <div class="scroll"><table class="dgt asis"><thead><tr><th class="no">No.</th><th class="nm">Alumno</th>${cab}${AS_ORD.map(c => `<th class="tt ${c}" title="${AS_COD[c]}${c === 'f' ? ' (cuenta en la boleta)' : ''}">${c}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table></div>
+   <p class="mut">Los totales de la derecha son del mes. ${S.dias.some(z => z && z.fe) ? 'Los días en amarillo son feriados.' : ''}</p></div>`;
+  S.fil.forEach(f => totales(f.i.id));
+ };
+ const mover = (c, dir) => {
+  const dr = {abajo:[1, 0], arriba:[-1, 0], izq:[0, -1], derecha:[0, 1]}[dir]; let r = S.fil.findIndex(f => f.i.id === c.dataset.i), d = +c.dataset.d;
+  for (;;){ r += dr[0]; d += dr[1]; if (r < 0 || r >= S.fil.length || d < 1 || d > S.nd) return;
+   const t = T.querySelector(`input.cel[data-i="${S.fil[r].i.id}"][data-d="${d}"]:not(:disabled)`); if (t){ t.focus(); return; } }
+ };
+ const poner = async (c, cod) => {
+  const id = c.dataset.i, f = S.dias[+c.dataset.d].f, ant = S.mk[id + '|' + f] || '';
+  c.value = cod || ''; c.className = 'cel ' + (cod || '');
+  const p = fijar(id, f, cod); totales(id);   /* fijar actualiza S.mk de inmediato y guarda en segundo plano */
+  if (!(await p)){ c.value = ant; c.className = 'cel ' + ant; totales(id); }
+ };
+ T.addEventListener('keydown', e => {
+  const c = e.target; if (!c.classList || !c.classList.contains('cel') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if (/^[xepfrt]$/i.test(k)){ e.preventDefault(); poner(c, k.toLowerCase()); mover(c, AS_AVANZA); return; }
+  if (k === 'Delete' || k === 'Backspace'){ e.preventDefault(); poner(c, null); return; }
+  const dir = {ArrowDown:'abajo', ArrowUp:'arriba', ArrowLeft:'izq', ArrowRight:'derecha', Enter:'abajo'}[k];
+  if (dir){ e.preventDefault(); mover(c, dir); return; }
+  if (k.length === 1) e.preventDefault();
+ });
+ T.addEventListener('input', e => { const c = e.target; if (!c.classList || !c.classList.contains('cel')) return; const v = (c.value || '').slice(-1).toLowerCase(); AS_COD[v] ? poner(c, v) : c.value = S.mk[c.dataset.i + '|' + S.dias[+c.dataset.d].f] || ''; });
+ T.addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('cel')) e.target.select(); });
+ T.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.todos) marcarDia(+b.dataset.todos);
+  else if (b.dataset.fer) feriado(+b.dataset.fer);
+  else if (b.dataset.ab){ const z = S.dias[S.dia], id = b.dataset.i, c = b.dataset.ab, cur = S.mk[id + '|' + z.f]; fijar(id, z.f, cur === c ? null : c).then(() => renderDia(true)); }
+  else if (b.id === 'dprev' || b.id === 'dnext'){ const d = vecino(S.dia, b.id === 'dprev' ? -1 : 1); if (d){ S.dia = d; renderDia(); window.scrollTo(0, 0); } }
+  else if (b.id === 'dtodos') marcarDia(S.dia);
+  else if (b.id === 'dferi') feriado(S.dia);
+ });
+
+ /* ----- vista de un solo día (celular): botones grandes ----- */
+ const renderDia = (conservar) => {
+  const z = S.dias[S.dia], y = window.scrollY;
+  const ok = editable(z), pr = vecino(S.dia, -1), sg = vecino(S.dia, 1), n = {x:0, e:0, p:0, f:0, r:0, t:0};
+  S.fil.forEach(f => { const c = S.mk[f.i.id + '|' + z.f]; if (c) n[c]++; });
+  T.innerHTML = `<div class="panel dia"><div class="dia-nav"><button class="btn sec" id="dprev" aria-label="Día anterior" ${pr ? '' : 'disabled'}>◀</button><div class="dia-f"><b>${['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][z.w]} ${z.d}</b><small>${MESES[S.m]} ${S.cal}</small></div><button class="btn sec" id="dnext" aria-label="Día siguiente" ${sg ? '' : 'disabled'}>▶</button></div>
+   ${z.fin ? '<p class="aviso">Fin de semana: no hay clases.</p>' : z.fe ? `<p class="aviso">Feriado${S.fer[z.f] ? ': ' + esc(S.fer[z.f]) : ''}. No hay clases.</p>` : ''}
+   ${ed && z.lec && !editable(z) ? '<p class="aviso">Esta unidad está cerrada.</p>' : ''}
+   ${ed && z.lec ? '<button class="btn dia-todos" id="dtodos"' + (ok ? '' : ' disabled') + '>Marcar todos presentes</button>' : ''}
+   ${!z.fin && puedeFeriado() ? `<button class="btn sec" id="dferi" type="button">${z.fe ? 'Quitar feriado' : 'Marcar feriado'}</button>` : ''}
+   <p class="mut dia-res">${AS_ORD.filter(c => n[c]).map(c => `<b class="t${c}">${c.toUpperCase()} ${n[c]}</b>`).join(' · ') || 'Sin marcas este día'}</p>
+   ${S.fil.map((f, i) => { const cur = S.mk[f.i.id + '|' + z.f], t = conteo(f.i.id); return `<div class="al"><div class="al-n"><span>${i + 1}. ${esc(f.a.apellidos)}, ${esc(f.a.nombres)}</span><small class="mut">Mes: ${AS_ORD.filter(c => t[c]).map(c => c.toUpperCase() + ' ' + t[c]).join(' · ') || '—'}</small></div>
+    <div class="al-b">${AS_ORD.map(c => `<button type="button" class="ab ${c}${cur === c ? ' on' : ''}" data-i="${f.i.id}" data-ab="${c}" ${ok ? '' : 'disabled'}><b>${c.toUpperCase()}</b><small>${AS_COD[c]}</small></button>`).join('')}</div></div>`; }).join('')}</div>`;
+  if (conservar) window.scrollTo(0, y);
+ };
+ matchMedia('(max-width:700px)').addEventListener('change', q => { S.tel = q.matches; if (S.x && T.isConnected && S.fil.length) render(); });
+ $('#ay').onchange = () => { S.yid = +$('#ay').value; $('#ag').value = ''; cargarAnio(); };
+ $('#ag').onchange = $('#am').onchange = () => cargar();
+ cargarAnio();
+}
+
+/* ---------- Reportes: resumen de asistencia por unidad ---------- */
+async function vistaReportes(){
  const M = $('#main');
  if (!anio){ M.innerHTML = '<div class="panel"><p>No hay un año escolar activo.</p></div>'; return; }
  M.innerHTML = '<p class="mut">Cargando…</p>';
- const rs = await Promise.all([sb.from('grados').select('id,nombre,orden,etiquetas_periodo'), sb.from('secciones').select('id,nombre'), gruposAnio('id,grado_id,seccion_id')]);
- const fallo = rs.find(r => r.error);
- if (fallo){ M.innerHTML = `<p class="err">${esc(traducir(fallo.error))}</p>`; return; }
- const [g, s, gp] = rs.map(r => r.data), gr = Object.fromEntries(g.map(x => [x.id, x])), se = Object.fromEntries(s.map(x => [x.id, x.nombre]));
- const grupos = gp.map(x => ({...x, grado:gr[x.grado_id], nom:gr[x.grado_id].nombre + ' ' + se[x.seccion_id]})).sort((a, b) => a.grado.orden - b.grado.orden || a.nom.localeCompare(b.nom));
+ const rs = await Promise.all([sb.from('grados').select('id,nombre,orden'), sb.from('secciones').select('id,nombre'), gruposAnio('id,grado_id,seccion_id'), sb.from('unidades_fechas').select('unidad,desde,hasta').eq('anio_id', anio.id), sb.from('feriados').select('fecha').eq('anio_id', anio.id)]);
+ const fallo = rs.find(r => r.error); if (fallo){ M.innerHTML = `<p class="err">${esc(traducir(fallo.error))}</p>`; return; }
+ const [g, s, gp, uf, fe] = rs.map(r => r.data), gr = Object.fromEntries(g.map(x => [x.id, x])), se = Object.fromEntries(s.map(x => [x.id, x.nombre])), grupos = ordGrupos(gp, gr, se), ferias = new Set(fe.map(x => x.fecha)), R = ['I', 'II', 'III', 'IV'];
  if (!grupos.length){ M.innerHTML = '<div class="panel"><p>Aún no hay grupos creados para este año.</p></div>'; return; }
- M.innerHTML = `<div class="panel"><h2>Inasistencias</h2>
- <p class="mut">Escribe la cantidad de inasistencias de cada alumno en la unidad. Déjalo vacío si no hay dato. El total del año se suma solo en la boleta.</p>
- <div class="sel"><label>Grado y sección<select id="ig"><option value="">Elegir…</option>${grupos.map(x => `<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label>
- <label>Unidad<select id="iu" disabled></select></label></div></div><div id="itab"></div>`;
- const grupoSel = () => grupos.find(x => String(x.id) === $('#ig').value);
- $('#ig').onchange = () => {
- const x = grupoSel();
- $('#iu').innerHTML = x ? x.grado.etiquetas_periodo.map((e, i) => `<option value="${i + 1}">${esc(e)}</option>`).join('') : '';
- $('#iu').disabled = !x; cargar();
- };
- $('#iu').onchange = () => cargar();
+ M.innerHTML = `<div class="panel"><h2>Reporte de asistencia</h2><p class="mut">Totales por alumno según las fechas de cada unidad. En la boleta solo cuentan las faltas (f); permiso, enfermo y tardanza se muestran aparte.</p>
+  <div class="sel"><label>Grado y sección<select id="rg">${grupos.map(x => `<option value="${x.id}">${esc(x.nom)}</option>`).join('')}</select></label>
+  <label>Periodo<select id="ru">${uf.sort((a, b) => a.unidad - b.unidad).map(u => `<option value="${u.unidad}">Unidad ${R[u.unidad - 1]}</option>`).join('')}${uf.length ? '<option value="0">Ciclo (unidades sumadas)</option>' : ''}</select></label></div>
+  ${uf.length ? '' : '<p class="aviso">El administrador debe definir las fechas de las unidades en «Asistencia diaria».</p>'}</div><div id="rtab"></div>`;
+ if (!uf.length) return;
  const cargar = async () => {
- const x = grupoSel(), T = $('#itab'); if (!x){ T.innerHTML = ''; return; }
- const u = Number($('#iu').value); T.innerHTML = '<p class="mut">Cargando alumnos…</p>';
- const {data:ins, error} = await sb.from('inscripciones').select('id,alumno_id').eq('grupo_id', x.id);
- if (error){ T.innerHTML = `<p class="err">${esc(traducir(error))}</p>`; return; }
- if (!ins.length){ T.innerHTML = '<div class="panel"><p>Este grupo todavía no tiene alumnos inscritos.</p></div>'; return; }
- const ids = ins.map(i => i.id);
- const [ra, rc, re] = await Promise.all([
- sb.from('alumnos').select('id,nombres,apellidos').in('id', ins.map(i => i.alumno_id)),
- sb.from('inasistencias').select('inscripcion_id,unidad,cantidad').in('inscripcion_id', ids),
- sb.from('unidades_estado').select('abierta').eq('anio_id', anio.id).eq('grado_id', x.grado_id).eq('unidad', u).maybeSingle()
- ]);
- const e0 = ra.error || rc.error || re.error;
- if (e0){ T.innerHTML = `<p class="err">${esc(traducir(e0))}</p>`; return; }
- const cerrada = !!re.data && re.data.abierta === false, bloqueada = cerrada && !DIR.includes(perfil.rol);
- const ali = Object.fromEntries(ra.data.map(a => [a.id, a])), previo = {}, otras = {};
- rc.data.forEach(c => { if (c.unidad === u) previo[c.inscripcion_id] = c; else otras[c.inscripcion_id] = (otras[c.inscripcion_id] || 0) + (Number(c.cantidad) || 0); });
- const filas = ins.map(i => ({i, a:ali[i.alumno_id]})).filter(f => f.a).sort((p, q) => (p.a.apellidos + p.a.nombres).localeCompare(q.a.apellidos + q.a.nombres));
- T.innerHTML = `<div class="panel">${bloqueada ? '<p class="aviso">Esta unidad está cerrada. Solo la dirección puede modificarlo.</p>' : ''}${bloqueada ? '' : '<div class="barra"><button class="btn" id="igd">Guardar</button></div>'}
- <div class="scroll"><table><thead><tr><th>No.</th><th>Alumno</th><th>Inasistencias</th><th>Otros periodos</th></tr></thead><tbody>
- ${filas.map((f, n) => { const v = previo[f.i.id]; return `<tr><td>${n + 1}</td><td>${esc(f.a.apellidos)}, ${esc(f.a.nombres)}</td><td><input class="num" type="number" min="0" max="365" step="1" data-i="${f.i.id}" value="${v ? esc(v.cantidad) : ''}" ${bloqueada ? 'disabled' : ''}></td><td>${otras[f.i.id] || ''}</td></tr>`; }).join('')}
- </tbody></table></div></div>`;
- if (bloqueada) return;
- $('#igd').onclick = async () => {
- const b = $('#igd'); b.disabled = true;
- try {
- const nuevos = [], cambios = [], borrar = [];
- for (const f of filas){
- const raw = T.querySelector(`input[data-i="${f.i.id}"]`).value.trim(), p = previo[f.i.id];
- if (raw === ''){ if (p) borrar.push(f.i.id); continue; }
- const n = Number(raw);
- if (!Number.isInteger(n) || n < 0 || n > 365) throw new Error(`Valor no válido para ${f.a.apellidos}, ${f.a.nombres}: usa números enteros desde 0.`);
- if (!p) nuevos.push({inscripcion_id:f.i.id, unidad:u, cantidad:n});
- else if (Number(p.cantidad) !== n) cambios.push({id:f.i.id, n});
- }
- if (borrar.length){ const {error} = await sb.from('inasistencias').delete().eq('unidad', u).in('inscripcion_id', borrar); if (error) throw error; }
- if (nuevos.length){ const {error} = await sb.from('inasistencias').insert(nuevos); if (error) throw error; }
- for (const c of cambios){ const {error} = await sb.from('inasistencias').update({cantidad:c.n}).eq('inscripcion_id', c.id).eq('unidad', u); if (error) throw error; }
- toast(`Guardado: ${nuevos.length} nuevo(s), ${cambios.length} cambiado(s), ${borrar.length} quitado(s).`, 'ok');
- cargar();
- } catch (e){ toast(traducir(e), 'mal'); b.disabled = false; }
+  const T = $('#rtab'), x = grupos.find(z => String(z.id) === $('#rg').value), u = +$('#ru').value; T.innerHTML = '<p class="mut">Cargando…</p>';
+  try {
+   const {data:ins, error} = await sb.from('inscripciones').select('id,alumno_id').eq('grupo_id', x.id); if (error) throw error;
+   if (!ins.length){ T.innerHTML = '<div class="panel"><p>Este grupo todavía no tiene alumnos inscritos.</p></div>'; return; }
+   const rangos = u ? uf.filter(z => z.unidad === u) : uf, d1 = rangos.reduce((a, z) => z.desde < a ? z.desde : a, '9999'), d2 = rangos.reduce((a, z) => z.hasta > a ? z.hasta : a, '0000'), ids = ins.map(i => i.id);
+   const [ra, marcas] = await Promise.all([sb.from('alumnos').select('id,nombres,apellidos').in('id', ins.map(i => i.alumno_id)), todas(() => sb.from('asistencia_diaria').select('inscripcion_id,fecha,codigo').in('inscripcion_id', ids).gte('fecha', d1).lte('fecha', d2).order('inscripcion_id').order('fecha'))]);
+   if (ra.error) throw ra.error;
+   const ali = Object.fromEntries(ra.data.map(a => [a.id, a])), cont = {};
+   marcas.forEach(c => { const w = new Date(c.fecha + 'T12:00:00').getDay(); if (w === 0 || w === 6 || ferias.has(c.fecha) || !rangos.some(z => c.fecha >= z.desde && c.fecha <= z.hasta)) return; (cont[c.inscripcion_id] = cont[c.inscripcion_id] || {})[c.codigo] = ((cont[c.inscripcion_id] || {})[c.codigo] || 0) + 1; });
+   const fil = ins.map(i => ({i, a:ali[i.alumno_id]})).filter(f => f.a).sort((p, q) => (p.a.apellidos + p.a.nombres).localeCompare(q.a.apellidos + q.a.nombres));
+   T.innerHTML = `<div class="panel"><div class="barra"><button class="btn sec" id="rxl">Descargar Excel</button></div><div class="scroll"><table><thead><tr><th>No.</th><th>Alumno</th>${AS_ORD.map(c => `<th class="z">${AS_COD[c]}${c === 'f' ? '<small>cuenta en boleta</small>' : ''}</th>`).join('')}</tr></thead><tbody>
+    ${fil.map((f, n) => `<tr><td>${n + 1}</td><td>${esc(f.a.apellidos)}, ${esc(f.a.nombres)}</td>${AS_ORD.map(c => `<td class="z${c === 'f' ? ' t' : ''}">${(cont[f.i.id] || {})[c] || ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+   $('#rxl').onclick = () => { const aoa = [['No.', 'Alumno', ...AS_ORD.map(c => AS_COD[c])], ...fil.map((f, n) => [n + 1, f.a.apellidos + ', ' + f.a.nombres, ...AS_ORD.map(c => (cont[f.i.id] || {})[c] || 0)])], wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Asistencia'); XLSX.writeFile(wb, `asistencia_${x.nom.replace(/\s+/g, '_')}_${u ? 'U' + u : 'ciclo'}.xlsx`); };
+  } catch (e){ T.innerHTML = `<p class="err">${esc(traducir(e))}</p>`; }
  };
- };
+ $('#rg').onchange = $('#ru').onchange = cargar; cargar();
+}
+
+/* ---------- Inicio ---------- */
+function vistaInicio(){
+ const mods = MODULOS.filter(m => m.f && m.id !== 'inicio' && m.r.includes(perfil.rol) && (perfil.rol === 'administrador' || (perfil.permisos || {})[m.id] !== 'ninguno'));
+ $('#main').innerHTML = `<div class="panel"><h2>Hola, ${esc(perfil.nombres)}</h2><p class="mut">${esc(CONFIG.COLEGIO)}${anio ? ', año ' + esc(anio.nombre) : ''}. Elige a dónde quieres ir:</p>
+  ${GRUPOS_MENU.filter(gm => gm.id).map(gm => { const l = mods.filter(m => m.g === gm.id); return l.length ? `<p class="usr-sub">${esc(gm.n)}</p><div class="barra">${l.map(m => `<button class="btn sec" data-ir="${m.id}">${ico(m.id)}${esc(m.n)}</button>`).join('')}</div>` : ''; }).join('')}</div>`;
+ document.querySelectorAll('#main [data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
 }
 
 /* ---------- Listados ---------- */
