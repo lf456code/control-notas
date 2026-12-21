@@ -432,14 +432,14 @@ input.cel.x:disabled,input.cel.e:disabled,input.cel.p:disabled,input.cel.f:disab
 .dia-f{text-align:center;line-height:1.2}.dia-f b{display:block;font-size:1.25rem}.dia-f small{color:var(--mut)}
 .dia-todos{width:100%;min-height:3.4rem;font-size:1.05rem;margin-bottom:.5rem}.dia .btn.sec{width:100%;margin-bottom:.5rem}
 .dia-res{margin:.3rem 0 .8rem}.dia-res b{font-weight:800}.dia-res .tx{color:#1b7a3e}.dia-res .te{color:#1565c0}.dia-res .tp{color:#7b3fa0}.dia-res .tf{color:#c62828}.dia-res .tr{color:#00796b}.dia-res .tt{color:#d26a00}
-.al{border-top:1px solid var(--line);padding:.7rem 0}.al-n{display:grid;gap:.1rem;margin-bottom:.5rem;font-weight:600}.al-n small{font-weight:400}
-.al-b{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
-.ab{display:grid;place-items:center;align-content:center;min-height:3.8rem;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:.2rem}
-.ab b{font-size:1.5rem;line-height:1}.ab small{font-size:.72rem;color:var(--mut)}
-.ab.x b{color:#1b7a3e}.ab.e b{color:#1565c0}.ab.p b{color:#7b3fa0}.ab.f b{color:#c62828}.ab.r b{color:#00796b}.ab.t b{color:#d26a00}
-.ab.on{color:#fff;border-color:transparent}.ab.on b,.ab.on small{color:#fff}
-.ab.on.x{background:#1b7a3e}.ab.on.e{background:#1565c0}.ab.on.p{background:#7b3fa0}.ab.on.f{background:#c62828}.ab.on.r{background:#00796b}.ab.on.t{background:#d26a00}
-.ab:disabled{opacity:.55;cursor:default}
+.asal{border-top:1px solid var(--line);padding:.7rem 0}.asal-n{display:grid;gap:.1rem;margin-bottom:.5rem;font-weight:600}.asal-n small{font-weight:400}
+.asal-b{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.asb{display:grid;place-items:center;align-content:center;min-height:3.8rem;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:.2rem}
+.asb b{font-size:1.5rem;line-height:1}.asb small{font-size:.72rem;color:var(--mut)}
+.asb.x b{color:#1b7a3e}.asb.e b{color:#1565c0}.asb.p b{color:#7b3fa0}.asb.f b{color:#c62828}.asb.r b{color:#00796b}.asb.t b{color:#d26a00}
+.asb.on{color:#fff;border-color:transparent}.asb.on b,.asb.on small{color:#fff}
+.asb.on.x{background:#1b7a3e}.asb.on.e{background:#1565c0}.asb.on.p{background:#7b3fa0}.asb.on.f{background:#c62828}.asb.on.r{background:#00796b}.asb.on.t{background:#d26a00}
+.asb:disabled{opacity:.55;cursor:default}
 
 /* Menú con grupos plegables (20-dic) */
 nav .ngh{width:100%;justify-content:space-between;min-height:2.2rem;margin-top:.35rem;padding:.3rem .8rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--mut);background:none;cursor:pointer}
@@ -2506,8 +2506,8 @@ async function vistaInasistencias(){
    ${ed && z.lec ? '<button class="btn dia-todos" id="dtodos"' + (ok ? '' : ' disabled') + '>Marcar todos presentes</button>' : ''}
    ${!z.fin && puedeFeriado() ? `<button class="btn sec" id="dferi" type="button">${z.fe ? 'Quitar feriado' : 'Marcar feriado'}</button>` : ''}
    <p class="mut dia-res">${AS_ORD.filter(c => n[c]).map(c => `<b class="t${c}">${c.toUpperCase()} ${n[c]}</b>`).join(' · ') || 'Sin marcas este día'}</p>
-   ${S.fil.map((f, i) => { const cur = S.mk[f.i.id + '|' + z.f], t = conteo(f.i.id); return `<div class="al"><div class="al-n"><span>${i + 1}. ${esc(f.a.apellidos)}, ${esc(f.a.nombres)}</span><small class="mut">Mes: ${AS_ORD.filter(c => t[c]).map(c => c.toUpperCase() + ' ' + t[c]).join(' · ') || '—'}</small></div>
-    <div class="al-b">${AS_ORD.map(c => `<button type="button" class="ab ${c}${cur === c ? ' on' : ''}" data-i="${f.i.id}" data-ab="${c}" ${ok ? '' : 'disabled'}><b>${c.toUpperCase()}</b><small>${AS_COD[c]}</small></button>`).join('')}</div></div>`; }).join('')}</div>`;
+   ${S.fil.map((f, i) => { const cur = S.mk[f.i.id + '|' + z.f], t = conteo(f.i.id); return `<div class="asal"><div class="asal-n"><span>${i + 1}. ${esc(f.a.apellidos)}, ${esc(f.a.nombres)}</span><small class="mut">Mes: ${AS_ORD.filter(c => t[c]).map(c => c.toUpperCase() + ' ' + t[c]).join(' · ') || '—'}</small></div>
+    <div class="asal-b">${AS_ORD.map(c => `<button type="button" class="asb ${c}${cur === c ? ' on' : ''}" data-i="${f.i.id}" data-ab="${c}" ${ok ? '' : 'disabled'}><b>${c.toUpperCase()}</b><small>${AS_COD[c]}</small></button>`).join('')}</div></div>`; }).join('')}</div>`;
   if (conservar) window.scrollTo(0, y);
  };
  matchMedia('(max-width:700px)').addEventListener('change', q => { S.tel = q.matches; if (S.x && T.isConnected && S.fil.length) render(); });
