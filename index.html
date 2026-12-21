@@ -440,6 +440,30 @@ input.cel.x:disabled,input.cel.e:disabled,input.cel.p:disabled,input.cel.f:disab
 .ab.on{color:#fff;border-color:transparent}.ab.on b,.ab.on small{color:#fff}
 .ab.on.x{background:#1b7a3e}.ab.on.e{background:#1565c0}.ab.on.p{background:#7b3fa0}.ab.on.f{background:#c62828}.ab.on.r{background:#00796b}.ab.on.t{background:#d26a00}
 .ab:disabled{opacity:.55;cursor:default}
+
+/* Menú con grupos plegables (20-dic) */
+nav .ngh{width:100%;justify-content:space-between;min-height:2.2rem;margin-top:.35rem;padding:.3rem .8rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--mut);background:none;cursor:pointer}
+nav .ngh:hover{background:var(--mint)}
+nav .ngh .chev{width:.95rem;height:.95rem;transition:transform .15s}
+nav .ngr.cerr .chev{transform:rotate(-90deg)}
+nav .ngr.cerr .ngb{display:none}
+nav .ngb{display:flex;flex-direction:column;gap:.2rem}
+.wrap.mini nav .ngh{display:none}
+.wrap.mini nav .ngr{border-top:1px solid var(--line);margin-top:.3rem;padding-top:.3rem}
+.wrap.mini nav .ngr.cerr .ngb{display:flex}
+@media(max-width:1100px) and (min-width:761px){nav .ngh{display:none}nav .ngr{border-top:1px solid var(--line);margin-top:.3rem;padding-top:.3rem}nav .ngr.cerr .ngb{display:flex}}
+@media(max-width:760px){.wrap.mini nav .ngh{display:flex}.wrap.mini nav .ngr{border-top:0;margin-top:0;padding-top:0}.wrap.mini nav .ngr.cerr .ngb{display:none}nav .ngh{min-height:2.6rem}}
+
+/* Tarjetas de Inicio (20-dic) */
+.tj-t{margin:1.2rem 0 .6rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.tjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(11.5rem,1fr));gap:.8rem}
+.tj{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.35rem;padding:1.1rem .8rem;border:1.5px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;box-shadow:0 2px 8px var(--sombra);transition:transform .15s,border-color .15s;-webkit-tap-highlight-color:transparent}
+.tj:hover{transform:translateY(-2px);border-color:var(--g3)}
+.tj-i{display:grid;place-items:center;width:3.6rem;height:3.6rem;border-radius:16px;background:var(--mint);color:var(--g3)}
+.tj-i .ic{width:2rem;height:2rem}
+.tj b{font-weight:700;color:var(--deep)}.tj small{color:var(--mut);font-size:.82rem;line-height:1.3}
+@media(max-width:560px){.tjs{grid-template-columns:repeat(2,1fr);gap:.6rem}.tj{padding:.9rem .5rem}.tj small{display:none}}
+@media(prefers-reduced-motion:reduce){.tj{transition:none}}
 </style>
 </head>
 <body>
@@ -657,7 +681,7 @@ function vistaApp(){
  const abrirMenu = v => { document.body.classList.toggle('menu-abierto', v); $('#menubtn').setAttribute('aria-expanded', v ? 'true' : 'false'); };
  $('#menubtn').onclick = () => abrirMenu(true);
  $('#navfondo').onclick = $('#menucerrar').onclick = () => abrirMenu(false);
- document.querySelectorAll('nav button[data-m]').forEach(b => b.onclick = () => { abrirMenu(false); ir(b.dataset.m); });
+ menuGrupos(); document.querySelectorAll('nav button[data-m]').forEach(b => b.onclick = () => { abrirMenu(false); ir(b.dataset.m); });
  const nt = $('#navtoggle'), wr = $('.wrap');
  const mini = (v, guardar) => { wr.classList.toggle('mini', v); nt.setAttribute('aria-label', v ? 'Expandir menú' : 'Contraer menú'); if (guardar) { try { localStorage.setItem('menuMini', v ? '1' : '0'); } catch (_) {} } };
  try { if (localStorage.getItem('menuMini') === '1') mini(true); } catch (_) {}
@@ -667,10 +691,21 @@ function vistaApp(){
  primero ? ir(primero.id) : $('#main').innerHTML = '<p>No hay módulos disponibles para tu rol.</p>';
 }
 function navHtml(mods){
+ let ab = {}; try { ab = JSON.parse(localStorage.getItem('menuGrupos') || '{}'); } catch (_) {}
+ const bt = m => `<button data-m="${m.id}" title="${m.n}" ${m.f ? '' : 'disabled'}>${ico(m.id)}<span class="et">${m.n}</span>${m.f ? '' : '<i>pronto</i>'}</button>`;
  return GRUPOS_MENU.map(gm => { const l = mods.filter(m => (m.g || '') === gm.id); if (!l.length) return '';
-  return (gm.id ? `<div class="ngrp et" role="presentation">${gm.n}</div>` : '') + l.map(m => `<button data-m="${m.id}" title="${m.n}" ${m.f ? '' : 'disabled'}>${ico(m.id)}<span class="et">${m.n}</span>${m.f ? '' : '<i>pronto</i>'}</button>`).join(''); }).join('');
+  if (!gm.id) return l.map(bt).join('');
+  return `<div class="ngr${ab[gm.id] === 0 ? ' cerr' : ''}" data-g="${gm.id}"><button type="button" class="ngh" aria-expanded="${ab[gm.id] === 0 ? 'false' : 'true'}"><span class="et">${gm.n}</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ngb">${l.map(bt).join('')}</div></div>`; }).join('');
+}
+function menuGrupos(){
+ document.querySelectorAll('nav .ngh').forEach(h => h.onclick = () => {
+  const g = h.closest('.ngr'), c = g.classList.toggle('cerr'); h.setAttribute('aria-expanded', c ? 'false' : 'true');
+  let ab = {}; try { ab = JSON.parse(localStorage.getItem('menuGrupos') || '{}'); } catch (_) {}
+  ab[g.dataset.g] = c ? 0 : 1; try { localStorage.setItem('menuGrupos', JSON.stringify(ab)); } catch (_) {}
+ });
 }
 function ir(id){
+ { const bn = document.querySelector('nav button[data-m="' + id + '"]'), gr = bn && bn.closest('.ngr'); if (gr){ gr.classList.remove('cerr'); const h = gr.querySelector('.ngh'); h && h.setAttribute('aria-expanded', 'true'); } }
  try { localStorage.setItem('moduloActual', id); } catch (_) {}
  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.m === id));
  const ma = $('#modact'); if (ma) ma.textContent = MODULOS.find(m => m.id === id).n;
@@ -2515,10 +2550,13 @@ async function vistaReportes(){
 }
 
 /* ---------- Inicio ---------- */
+const DESC_INICIO = {notas:'Ingresa y revisa las notas por unidad', actitudinales:'Hábitos y conducta de los alumnos', unidades:'Abre y cierra las unidades', sabana:'Sábana de notas de la unidad', sabanafinal:'Resumen de notas del año', comentarios:'Comentarios y observaciones de la boleta', universidad:'Nota para universidad', expedientes:'Expediente de cada alumno',
+ inasistencias:'Marca la asistencia día por día', boletas:'Ver, imprimir y enviar boletas', listados:'Listados para imprimir', reportes:'Resumen de asistencia por unidad',
+ solvencia:'Solvente o insolvente', alumnos:'Alumnos inscritos', maestros:'Maestros del colegio', asignaciones:'Quién da cada materia', catalogo:'Materias de cada grado', grupos:'Grados y secciones', correos:'Correos de las familias', usuarios:'Usuarios y permisos', importar:'Carga datos desde Excel', respaldo:'Copia de seguridad', bitacora:'Historial de cambios'};
 function vistaInicio(){
  const mods = MODULOS.filter(m => m.f && m.id !== 'inicio' && m.r.includes(perfil.rol) && (perfil.rol === 'administrador' || (perfil.permisos || {})[m.id] !== 'ninguno'));
- $('#main').innerHTML = `<div class="panel"><h2>Hola, ${esc(perfil.nombres)}</h2><p class="mut">${esc(CONFIG.COLEGIO)}${anio ? ', año ' + esc(anio.nombre) : ''}. Elige a dónde quieres ir:</p>
-  ${GRUPOS_MENU.filter(gm => gm.id).map(gm => { const l = mods.filter(m => m.g === gm.id); return l.length ? `<p class="usr-sub">${esc(gm.n)}</p><div class="barra">${l.map(m => `<button class="btn sec" data-ir="${m.id}">${ico(m.id)}${esc(m.n)}</button>`).join('')}</div>` : ''; }).join('')}</div>`;
+ $('#main').innerHTML = `<div class="panel"><h2>Hola, ${esc(perfil.nombres)}</h2><p class="mut">${esc(CONFIG.COLEGIO)}${anio ? ', año ' + esc(anio.nombre) : ''}. Elige a dónde quieres ir.</p>
+  ${GRUPOS_MENU.filter(gm => gm.id).map(gm => { const l = mods.filter(m => m.g === gm.id); return l.length ? `<h3 class="tj-t">${esc(gm.n)}</h3><div class="tjs">${l.map(m => `<button type="button" class="tj" data-ir="${m.id}"><span class="tj-i">${ico(m.id)}</span><b>${esc(m.n)}</b>${DESC_INICIO[m.id] ? `<small>${esc(DESC_INICIO[m.id])}</small>` : ''}</button>`).join('')}</div>` : ''; }).join('')}</div>`;
  document.querySelectorAll('#main [data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
 }
 
