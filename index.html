@@ -420,7 +420,7 @@ table.asis th button{display:block;margin:.15rem auto 0;border:0;background:none
 table.asis th button:hover{background:var(--mint)}table.asis th button .ic{width:.95rem;height:.95rem}
 table.asis td.tt,table.asis th.tt{min-width:2.2rem;font-weight:800;text-transform:uppercase}
 table.asis td.tt{font-variant-numeric:tabular-nums}
-input.cel,i.cel{display:inline-grid;place-items:center;width:2rem;height:2rem;margin:.1rem;text-align:center;font:800 1rem Figtree,system-ui,sans-serif;text-transform:lowercase;border:1px solid var(--line);border-radius:6px;padding:0;background:#fff;cursor:pointer;caret-color:transparent}
+input.cel,i.cel{display:inline-grid;place-items:center;width:2rem;height:2rem;margin:.1rem;text-align:center;font:800 1rem Figtree,system-ui,sans-serif;text-transform:uppercase;border:1px solid var(--line);border-radius:6px;padding:0;background:#fff;cursor:pointer;caret-color:transparent}
 input.cel:disabled{background:transparent;border-color:transparent;cursor:default}
 input.cel:focus{outline:3px solid var(--amber);outline-offset:0}
 .cel.x,.tt.x,th.tt.x{color:#1b7a3e}.cel.e,.tt.e{color:#1565c0}.cel.p,.tt.p{color:#7b3fa0}.cel.f,.tt.f{color:#c62828}.cel.r,.tt.r{color:#00796b}.cel.t,.tt.t{color:#d26a00}
@@ -433,7 +433,7 @@ input.cel.x:disabled,input.cel.e:disabled,input.cel.p:disabled,input.cel.f:disab
 .dia-todos{width:100%;min-height:3.4rem;font-size:1.05rem;margin-bottom:.5rem}.dia .btn.sec{width:100%;margin-bottom:.5rem}
 .dia-res{margin:.3rem 0 .8rem}.dia-res b{font-weight:800}.dia-res .tx{color:#1b7a3e}.dia-res .te{color:#1565c0}.dia-res .tp{color:#7b3fa0}.dia-res .tf{color:#c62828}.dia-res .tr{color:#00796b}.dia-res .tt{color:#d26a00}
 .asal{border-top:1px solid var(--line);padding:.7rem 0}.asal-n{display:grid;gap:.1rem;margin-bottom:.5rem;font-weight:600}.asal-n small{font-weight:400}
-.asal-b{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.asal-b{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem}
 .asb{display:grid;place-items:center;align-content:center;min-height:3.8rem;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:.2rem}
 .asb b{font-size:1.5rem;line-height:1}.asb small{font-size:.72rem;color:var(--mut)}
 .asb.x b{color:#1b7a3e}.asb.e b{color:#1565c0}.asb.p b{color:#7b3fa0}.asb.f b{color:#c62828}.asb.r b{color:#00796b}.asb.t b{color:#d26a00}
@@ -2320,8 +2320,8 @@ async function vistaExpedientes(){
 
 /* ---------- Inasistencias ---------- */
 /* ---------- Asistencia diaria (sustituye a Inasistencias) ---------- */
-const AS_COD = {x:'Asistió', e:'Enfermo', p:'Permiso', f:'Falta', r:'Recuperó', t:'Tardanza'};
-const AS_ORD = ['x', 'e', 'p', 'f', 'r', 't'];
+const AS_COD = {x:'Asistió', e:'Enfermo', p:'Permiso', f:'Falta', t:'Tardanza'};
+const AS_ORD = ['x', 'e', 'p', 'f', 't'];
 const AS_AVANZA = 'abajo'; /* después de escribir una letra: 'abajo' (siguiente alumno) o 'derecha' (siguiente día) */
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const DSEM = ['dom','lun','mar','mié','jue','vie','sáb'];
@@ -2418,7 +2418,7 @@ async function vistaInasistencias(){
   } catch (e){ T.innerHTML = `<p class="err">${esc(traducir(e))}</p>`; }
  };
  const render = () => S.tel ? renderDia() : renderMes();
- const conteo = id => { const n = {x:0, e:0, p:0, f:0, r:0, t:0}; S.dias.forEach(z => { if (z && z.lec){ const c = S.mk[id + '|' + z.f]; if (c) n[c]++; } }); return n; };
+ const conteo = id => { const n = {x:0, e:0, p:0, f:0, t:0}; S.dias.forEach(z => { if (z && z.lec){ const c = S.mk[id + '|' + z.f]; if (c) n[c]++; } }); return n; };
  const totales = id => { const tr = T.querySelector(`tr[data-r="${id}"]`); if (!tr) return; const n = conteo(id); AS_ORD.forEach(c => tr.querySelector(`td[data-t="${c}"]`).textContent = n[c] || ''); };
  const editable = z => ed && z.lec && !bloq(z.f);
  const vecino = (d, st) => { for (let k = d + st; k >= 1 && k <= S.nd; k += st) if (S.dias[k].lec) return k; return null; };
@@ -2477,7 +2477,7 @@ async function vistaInasistencias(){
  T.addEventListener('keydown', e => {
   const c = e.target; if (!c.classList || !c.classList.contains('cel') || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
-  if (/^[xepfrt]$/i.test(k)){ e.preventDefault(); poner(c, k.toLowerCase()); mover(c, AS_AVANZA); return; }
+  if (/^[xepft]$/i.test(k)){ e.preventDefault(); poner(c, k.toLowerCase()); mover(c, AS_AVANZA); return; }
   if (k === 'Delete' || k === 'Backspace'){ e.preventDefault(); poner(c, null); return; }
   const dir = {ArrowDown:'abajo', ArrowUp:'arriba', ArrowLeft:'izq', ArrowRight:'derecha', Enter:'abajo'}[k];
   if (dir){ e.preventDefault(); mover(c, dir); return; }
@@ -2498,7 +2498,7 @@ async function vistaInasistencias(){
  /* ----- vista de un solo día (celular): botones grandes ----- */
  const renderDia = (conservar) => {
   const z = S.dias[S.dia], y = window.scrollY;
-  const ok = editable(z), pr = vecino(S.dia, -1), sg = vecino(S.dia, 1), n = {x:0, e:0, p:0, f:0, r:0, t:0};
+  const ok = editable(z), pr = vecino(S.dia, -1), sg = vecino(S.dia, 1), n = {x:0, e:0, p:0, f:0, t:0};
   S.fil.forEach(f => { const c = S.mk[f.i.id + '|' + z.f]; if (c) n[c]++; });
   T.innerHTML = `<div class="panel dia"><div class="dia-nav"><button class="btn sec" id="dprev" aria-label="Día anterior" ${pr ? '' : 'disabled'}>◀</button><div class="dia-f"><b>${['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][z.w]} ${z.d}</b><small>${MESES[S.m]} ${S.cal}</small></div><button class="btn sec" id="dnext" aria-label="Día siguiente" ${sg ? '' : 'disabled'}>▶</button></div>
    ${z.fin ? '<p class="aviso">Fin de semana: no hay clases.</p>' : z.fe ? `<p class="aviso">Feriado${S.fer[z.f] ? ': ' + esc(S.fer[z.f]) : ''}. No hay clases.</p>` : ''}
